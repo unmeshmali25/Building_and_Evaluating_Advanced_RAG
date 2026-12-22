@@ -1,0 +1,168 @@
+[
+  {
+    "id": "q01",
+    "category": "direct_lookup",
+    "question": "How does the EU AI Act define an \"AI system\"?",
+    "expected_points": [
+      "Machine-based system designed to operate with varying levels of autonomy.",
+      "May exhibit adaptiveness after deployment.",
+      "For explicit or implicit objectives, infers from the input it receives how to generate outputs such as predictions, content, recommendations, or decisions.",
+      "Outputs can influence physical or virtual environments."
+    ],
+    "source_hint": "EU AI Act, Article 3(1) (p. 46)"
+  },
+  {
+    "id": "q02",
+    "category": "direct_lookup",
+    "question": "What are the four core functions of the NIST AI RMF 1.0 Core, and which one is explicitly designed as a cross-cutting function?",
+    "expected_points": [
+      "GOVERN, MAP, MEASURE, and MANAGE.",
+      "GOVERN is explicitly designed to be a cross-cutting function that informs and is infused throughout the other three functions."
+    ],
+    "source_hint": "NIST AI RMF 1.0, Section 5 / Fig. 5 (pp. 5, 25)"
+  },
+  {
+    "id": "q03",
+    "category": "direct_lookup",
+    "question": "What seven characteristics of trustworthy AI systems are articulated in NIST AI RMF 1.0, and which one is the necessary base condition?",
+    "expected_points": [
+      "Valid and reliable; safe; secure and resilient; accountable and transparent; explainable and interpretable; privacy-enhanced; and fair with harmful bias managed.",
+      "Valid and reliable is shown as the base and necessary condition of trustworthiness.",
+      "Accountable and transparent relates to all other characteristics."
+    ],
+    "source_hint": "NIST AI RMF 1.0, Section 3 / Fig. 4 (pp. 5, 17)"
+  },
+  {
+    "id": "q04",
+    "category": "exception_carveout",
+    "question": "Under Article 6(3) of the EU AI Act, when can an Annex III AI system avoid high-risk classification, and when does that exemption never apply?",
+    "expected_points": [
+      "Exempt if it does not pose a significant risk of harm to health, safety, or fundamental rights (including not materially influencing the outcome of decision making).",
+      "Must fulfill one of four conditions: (a) narrow procedural task; (b) improves the result of a previously completed human activity; (c) detects decision-making patterns or deviations without replacing or influencing the previously completed human assessment without proper human review; or (d) preparatory task to an Annex III assessment.",
+      "Never applies where the AI system performs profiling of natural persons.",
+      "A provider claiming non-high-risk status must document its assessment before placing the system on the market or putting it into service, and register under Article 49(2)."
+    ],
+    "source_hint": "EU AI Act, Article 6(3)-(4) (p. 54)"
+  },
+  {
+    "id": "q05",
+    "category": "exception_carveout",
+    "question": "Under Article 53(2) of the EU AI Act, what obligations are providers of free and open-source general-purpose AI models exempt from, and what removes that exemption?",
+    "expected_points": [
+      "Exempt from Article 53(1)(a) (technical documentation) and Article 53(1)(b) (information and documentation for downstream AI system providers).",
+      "Applies only if released under a free and open-source licence allowing access, usage, modification, and distribution, with parameters (including weights), model architecture, and usage information made publicly available.",
+      "The exemption does not apply to general-purpose AI models with systemic risks."
+    ],
+    "source_hint": "EU AI Act, Article 53(1)-(2) (pp. 84-85)"
+  },
+  {
+    "id": "q06",
+    "category": "exception_carveout",
+    "question": "Under Article 5(1)(h) of the EU AI Act, is real-time remote biometric identification in publicly accessible spaces for law enforcement completely banned, or are there narrow exceptions?",
+    "expected_points": [
+      "Not completely banned: prohibited unless and in so far as strictly necessary for one of three objectives.",
+      "(i) Targeted search for specific victims of abduction, trafficking in human beings, or sexual exploitation, or missing persons.",
+      "(ii) Prevention of a specific, substantial, and imminent threat to life or physical safety, or a genuine present or foreseeable threat of a terrorist attack.",
+      "(iii) Localisation or identification of a suspect for an Annex II criminal offence punishable by a custodial sentence or detention order for a maximum period of at least four years."
+    ],
+    "source_hint": "EU AI Act, Article 5(1)(h) (p. 52)"
+  },
+  {
+    "id": "q07",
+    "category": "exception_carveout",
+    "question": "Does the EU AI Act apply to AI systems used exclusively for military, defence, or national security purposes, or to third-country public authorities cooperating with the EU on law enforcement?",
+    "expected_points": [
+      "Does not apply to AI systems placed on the market, put into service, or used exclusively for military, defence, or national security purposes, regardless of the type of entity carrying out those activities.",
+      "Does not apply to public authorities in a third country or international organisations acting under international cooperation or agreements for law enforcement and judicial cooperation with the Union or Member States, provided adequate safeguards exist for fundamental rights and freedoms."
+    ],
+    "source_hint": "EU AI Act, Article 2(3)-(4) (p. 45)"
+  },
+  {
+    "id": "q08",
+    "category": "cross_clause",
+    "question": "What are the administrative fine tiers under Article 99 of the EU AI Act, and how does the cap rule change for SMEs and start-ups?",
+    "expected_points": [
+      "Article 5 prohibited practices: up to EUR 35 000 000 or up to 7 % of total worldwide annual turnover for the preceding financial year, whichever is higher.",
+      "Article 99(4) operator, notified body, and transparency obligations (Articles 16, 22, 23, 24, 26, 31/33/34, and 50): up to EUR 15 000 000 or up to 3 % of total worldwide annual turnover, whichever is higher.",
+      "Article 99(5) incorrect, incomplete, or misleading information to notified bodies or national competent authorities: up to EUR 7 500 000 or up to 1 % of total worldwide annual turnover, whichever is higher.",
+      "Article 99(6) SMEs including start-ups: each fine is capped at the percentage or amount, whichever is lower."
+    ],
+    "source_hint": "EU AI Act, Article 99(3)-(6) (pp. 115-116)"
+  },
+  {
+    "id": "q09",
+    "category": "cross_clause",
+    "question": "Who must perform a Fundamental Rights Impact Assessment (FRIA) under Article 27 of the EU AI Act, which Annex III area is excluded, and what must the assessment cover and trigger afterward?",
+    "expected_points": [
+      "Required prior to first use by deployers that are bodies governed by public law, private entities providing public services, and deployers of high-risk AI systems listed in Annex III points 5(b) and 5(c).",
+      "Excludes high-risk AI systems in Annex III point 2.",
+      "Must cover: deployer processes; period and frequency of use; categories of natural persons and groups likely to be affected; specific risks of harm (taking into account Article 13 provider info); human oversight implementation; and measures to be taken if risks materialise, including internal governance and complaint mechanisms.",
+      "Deployer must notify the market surveillance authority using the AI Office template (subject to the Article 46(1) exemption), and the FRIA complements any GDPR Article 35 or Directive (EU) 2016/680 Article 27 DPIA."
+    ],
+    "source_hint": "EU AI Act, Article 27(1)-(5) (pp. 69-70)"
+  },
+  {
+    "id": "q10",
+    "category": "cross_clause",
+    "question": "How is a general-purpose AI model classified as having systemic risk under Article 51 of the EU AI Act, and when may a provider request reassessment of a Commission designation?",
+    "expected_points": [
+      "Classified as systemic risk if it has high-impact capabilities (presumed when cumulative training compute exceeds 10^25 floating point operations) or based on a Commission decision ex officio or following a qualified alert from the scientific panel under Annex XIII criteria.",
+      "A provider whose model is designated by the Commission may request reassessment with objective, detailed, and new reasons at the earliest six months after the designation decision.",
+      "If the Commission maintains the designation, the provider may request another reassessment at the earliest six months after that decision."
+    ],
+    "source_hint": "EU AI Act, Article 51(1)-(2) & Article 52(4)-(5) (pp. 83-84)"
+  },
+  {
+    "id": "q11",
+    "category": "cross_clause",
+    "question": "How do the EU AI Act and NIST AI RMF 1.0 differ in legal enforceability and scope of application?",
+    "expected_points": [
+      "The EU AI Act is a binding EU regulation applying to providers and deployers in the Union as well as third-country providers and deployers whose AI system output is used in the Union, backed by administrative fines up to EUR 35 000 000 or 7 % of global annual turnover.",
+      "NIST AI RMF 1.0 is explicitly voluntary, rights-preserving, non-sector-specific, and use-case agnostic, with no legal mandate or statutory penalties."
+    ],
+    "source_hint": "EU AI Act Articles 2 & 99 (pp. 45, 115-116); NIST AI RMF 1.0 Section 1 (p. 7)"
+  },
+  {
+    "id": "q12",
+    "category": "temporal_trap",
+    "question": "Under Article 113 of the EU AI Act, what are the phased application dates for Chapters I and II, Chapter V (GPAI), general application, and Article 6(1) high-risk systems?",
+    "expected_points": [
+      "Chapters I and II apply from 2 February 2025.",
+      "Chapter III Section 4, Chapter V (GPAI), Chapter VII, Chapter XII (except Article 101), and Article 78 apply from 2 August 2025.",
+      "General application begins on 2 August 2026.",
+      "Article 6(1) and corresponding obligations apply from 2 August 2027."
+    ],
+    "source_hint": "EU AI Act, Article 113 (p. 123)"
+  },
+  {
+    "id": "q13",
+    "category": "temporal_trap",
+    "question": "Under Article 111 of the EU AI Act, what compliance deadline applies to general-purpose AI models already placed on the market before 2 August 2025, and how does that compare to legacy high-risk AI systems intended for public authorities?",
+    "expected_points": [
+      "General-purpose AI models placed on the market before 2 August 2025 must comply by 2 August 2027.",
+      "Legacy high-risk AI systems (other than Annex X large-scale IT systems) placed before 2 August 2026 are covered only if subject to significant changes in their designs, except those intended to be used by public authorities must comply by 2 August 2030.",
+      "Annex X large-scale IT system components placed before 2 August 2027 must comply by 31 December 2030."
+    ],
+    "source_hint": "EU AI Act, Article 111(1)-(3) (p. 121)"
+  },
+  {
+    "id": "q14",
+    "category": "temporal_trap",
+    "question": "Under the EU AI Act, which mandatory compliance obligations take effect on 1 January 2025?",
+    "expected_points": [
+      "None take effect on 1 January 2025.",
+      "The Regulation entered into force on the twentieth day following its 12 July 2024 Official Journal publication.",
+      "The earliest application date is 2 February 2025 for Chapters I and II."
+    ],
+    "source_hint": "EU AI Act, Article 113 (p. 123)"
+  },
+  {
+    "id": "q15",
+    "category": "temporal_trap",
+    "question": "What maximum statutory monetary fine does NIST AI RMF 1.0 impose on organizations that fail to implement its GOVERN function?",
+    "expected_points": [
+      "None — NIST AI RMF 1.0 is explicitly a voluntary framework and imposes no statutory fines or legal penalties."
+    ],
+    "source_hint": "NIST AI RMF 1.0, Section 1 & Playbook note (pp. 7, 26)"
+  }
+]
