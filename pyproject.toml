@@ -1,0 +1,29 @@
+[project]
+name = "advanced-rag-compliance"
+version = "0.1.0"
+description = "Basic, Sentence-Window, and Auto-Merging RAG with TruLens evaluation on compliance documents."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "httpx",
+    "llama-index-core",
+    "llama-index-embeddings-huggingface",
+    "llama-index-llms-openrouter",
+    "llama-index-readers-file",
+    "nest-asyncio",
+    "numpy",
+    "pandas",
+    "pypdf",
+    "python-dotenv",
+    "sentence-transformers",
+    "torch",
+    "trulens",
+    "trulens-apps-llamaindex",
+    "trulens-providers-litellm",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel",
+    "jupyterlab",
+    "nbconvert",
+]
