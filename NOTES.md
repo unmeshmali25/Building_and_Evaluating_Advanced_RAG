@@ -47,4 +47,8 @@ Brief log of each PR and key mental-model takeaways. Updated with every PR.
 - **Key failure patterns:**
   - `similarity_top_k=2` + flat chunking splits articles (`q08` missed `p.115`, `q09` missed `p.69`, `q12–q14` missed Art. 113 on `p.123`) and pulls only one doc on cross-doc queries (`q11` returned only NIST chunks, `Ans=0.0`).
   - `q15` got `Groundedness=0.0` despite a *correct* answer: retrieval pulled `nist:p1, p3` (missing the "voluntary" statement), proving the Triad catches pretraining-memory guesses.
+- **Mental model (System prompt & student CoT):**
+  - Low **Context Relevance** → fix **retrieval** (Sentence-Window, Reranking, Auto-Merging); no system prompt can recover unfetched pages (`q08`, `q09`, `q11`, `q12–q14`).
+  - High Context Relevance + low **Groundedness / Answer Relevance** → inspect **Nemotron's CoT** + tune the **system prompt** (e.g., `q07`, `q15` using pretraining memory instead of abstaining).
+  - **Controlled hill-climbing:** keep the system prompt frozen while comparing Basic → Sentence-Window → Auto-Merging, then test a dedicated single-knob system prompt PR (general rules only, never overfit to the 15 questions).
 
