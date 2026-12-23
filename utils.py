@@ -1,4 +1,4 @@
-"""Shared configuration, corpus loading, and Basic RAG helpers."""
+"""Shared configuration, corpus loading, and Basic / Sentence-Window RAG helpers."""
 
 from __future__ import annotations
 
@@ -17,11 +17,17 @@ from llama_index.core import (
     VectorStoreIndex,
     load_index_from_storage,
 )
+from llama_index.core.node_parser import SentenceWindowNodeParser
+from llama_index.core.postprocessor import (
+    MetadataReplacementPostProcessor,
+    SentenceTransformerRerank,
+)
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.llms.openrouter import OpenRouter
 
 DEFAULT_RAG_MODEL = "nvidia/nemotron-3-super-120b-a12b"
 DEFAULT_EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+DEFAULT_RERANK_MODEL = "BAAI/bge-reranker-base"
 DEFAULT_DATA_DIR = Path("data/raw")
 DEFAULT_EVAL_PATH = Path("data/eval_questions.json")
 DEFAULT_STORAGE_DIR = Path("storage")
@@ -68,6 +74,12 @@ def get_embed_model(model_name: str | None = None) -> HuggingFaceEmbedding:
     raw_name = (model_name or os.getenv("EMBED_MODEL") or DEFAULT_EMBED_MODEL).strip()
     clean_name = raw_name.removeprefix("local:")
     return HuggingFaceEmbedding(model_name=clean_name)
+
+
+def get_rerank_model_name(model_name: str | None = None) -> str:
+    """Resolve the local cross-encoder reranker model name from arg, env, or default."""
+    load_env()
+    return (model_name or os.getenv("RERANK_MODEL") or DEFAULT_RERANK_MODEL).strip()
 
 
 def configure_settings(
@@ -127,3 +139,52 @@ def build_basic_index(
 def get_basic_query_engine(index: VectorStoreIndex, similarity_top_k: int = 2):
     """Return a basic vector query engine with default response synthesis."""
     return index.as_query_engine(similarity_top_k=similarity_top_k)
+
+
+def build_sentence_window_index(
+    documents: list[Document] | None = None,
+    window_size: int = 3,
+    save_dir: str | Path | None = None,
+) -> VectorStoreIndex:
+    """Load persisted Sentence-Window index or build and persist it.
+
+    Encodes window_size in the default storage path so sweeps never load a stale index.
+    """
+    persist_path = (
+        Path(save_dir)
+        if save_dir is not None
+        else DEFAULT_STORAGE_DIR / f"sentence_index_w{window_size}"
+    )
+    if (persist_path / "docstore.json").is_file():
+        storage_context = StorageContext.from_defaults(persist_dir=str(persist_path))
+        return load_index_from_storage(storage_context)
+
+    docs = documents if documents is not None else load_corpus()
+    node_parser = SentenceWindowNodeParser.from_defaults(
+        window_size=window_size,
+        window_metadata_key="window",
+        original_text_metadata_key="original_text",
+    )
+    nodes = node_parser.get_nodes_from_documents(docs)
+    persist_path.mkdir(parents=True, exist_ok=True)
+    index = VectorStoreIndex(nodes)
+    index.storage_context.persist(persist_dir=str(persist_path))
+    return index
+
+
+def get_sentence_window_query_engine(
+    index: VectorStoreIndex,
+    similarity_top_k: int = 6,
+    rerank_top_n: int = 2,
+    rerank_model: str | None = None,
+):
+    """Return a Sentence-Window query engine (expand window -> cross-encoder rerank)."""
+    postproc = MetadataReplacementPostProcessor(target_metadata_key="window")
+    rerank = SentenceTransformerRerank(
+        top_n=rerank_top_n,
+        model=get_rerank_model_name(rerank_model),
+    )
+    return index.as_query_engine(
+        similarity_top_k=similarity_top_k,
+        node_postprocessors=[postproc, rerank],
+    )

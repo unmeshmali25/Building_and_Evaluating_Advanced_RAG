@@ -33,7 +33,7 @@ uv run python scripts/fetch_corpus.py
 - [x] `02b_rag_triad_setup.ipynb` — `TruLlama` OTEL wiring and 2-question smoke test (`q02`, `q14`)
 - [x] `02c_basic_rag_baseline_eval.ipynb` — Full 15-question Basic RAG baseline (`results/basic_rag_baseline.json`)
 - [x] `02d_expected_points_coverage.ipynb` — Reference-based Expected Points Coverage metric (calibration + `basic_v1` gap analysis)
-- [ ] `03_sentence_window_rag.ipynb` — Sentence-Window Retrieval + reranking *(upcoming)*
+- [x] `03_sentence_window_rag.ipynb` — Sentence-Window (`w=3`) + reranking (`results/sentence_window_w3.json`: `Triad=0.6463`, `Cov=0.5194` — regressed vs. `basic_v1`, root causes diagnosed)
 - [ ] `04_automerging_rag.ipynb` — Auto-Merging Retrieval + 3-way comparison *(upcoming)*
 
 ## Evaluation Results (`data/eval_questions.json` — 15 Questions)
@@ -43,24 +43,25 @@ uv run python scripts/fetch_corpus.py
 | Pipeline | Version | Context Rel | Groundedness | Answer Rel | Triad Mean | Coverage |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Basic RAG** (`top_k=2`) | `basic_v1` | `0.6556` | `0.8622` | `0.8667` | `0.7948` | `0.6583` |
-| Sentence-Window + Rerank | *TBD* | — | — | — | — | — |
+| **Sentence-Window + Rerank** (`w=3`, `k=6→2`) | `sentence_window_w3` | `0.6111` | `0.7056` | `0.6222` | `0.6463` | `0.5194` |
 | Auto-Merging + Rerank | *TBD* | — | — | — | — | — |
 
-### `basic_v1` by Category
+### By Category (`basic_v1` vs. `sentence_window_w3`)
 
-| Category | Count | Context Rel | Groundedness | Answer Rel | Triad Mean | Coverage |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `direct_lookup` | 3 | `0.8333` | `1.0000` | `1.0000` | `0.9444` | `0.8056` |
-| `exception_carveout` | 4 | `0.7084` | `0.7916` | `1.0000` | `0.8333` | `0.7396` |
-| `temporal_trap` | 4 | `0.5833` | `0.7083` | `1.0000` | `0.7639` | `0.6979` |
-| `cross_clause` | 4 | `0.5417` | `0.9833` | `0.5000` | `0.6750` | `0.4271` |
+| Category | Count | `basic_v1` Triad | `sw_w3` Triad | Δ Triad | `basic_v1` Cov | `sw_w3` Cov | Δ Cov |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `direct_lookup` | 3 | `0.9444` | `0.9259` | `-0.0185` | `0.8056` | `0.8889` | `+0.0833` |
+| `exception_carveout` | 4 | `0.8333` | `0.6666` | `-0.1667` | `0.7396` | `0.5104` | `-0.2292` |
+| `temporal_trap` | 4 | `0.7639` | `0.5555` | `-0.2084` | `0.6979` | `0.3750` | `-0.3229` |
+| `cross_clause` | 4 | `0.6750` | `0.5069` | `-0.1681` | `0.4271` | `0.3958` | `-0.0313` |
 
 ## Repository Layout
 
-- `utils.py` — `.env` loading, OpenRouter LLM, local embeddings, corpus loader, and index builders
+- `utils.py` — `.env` loading, OpenRouter LLM, local embeddings, corpus loader, Basic & Sentence-Window index/engine builders
 - `eval_utils.py` — TruLens provider, SQLite session, `TruLlama` RAG Triad metrics, `Expected Points Coverage` scorer, and JSON report helpers
 - `scripts/fetch_corpus.py` — Reproducible downloader for EU AI Act and NIST AI RMF 1.0 PDFs
 - `data/eval_questions.json` — 15 PDF-verified compliance questions with `expected_points` and `source_hint`
 - `results/basic_rag_baseline.json` — Saved `basic_v1` scores, retrieved pages, and judge CoT traces
+- `results/sentence_window_w3.json` — Saved `sentence_window_w3` scores, retrieved pages, and judge CoT traces
 - `NOTES.md` — Concise PR history and conceptual notes
 - `archive/blog_v1/` — Original Feb 2024 personal blog prototype

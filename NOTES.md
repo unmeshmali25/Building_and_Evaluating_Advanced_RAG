@@ -74,3 +74,18 @@ Brief log of each PR and key mental-model takeaways. Updated with every PR.
 - **`window_size` trade-off:** Too small (`1`) risks cutting off multi-bullet rules or exceptions; too big (`5+`) pulls in unrelated neighboring rules that distract the LLM.
 - **Pre-implementation hypothesis:** Should lift `exception_carveout` (`q06`, `q07`) and `temporal_trap` (`q12`, `q14`, `q15`), while multi-page `cross_clause` articles (`q08`, `q09`) and cross-doc `q11` may still motivate Auto-Merging in Lesson 5.
 
+## PR #13 — `feat/sentence-window-rag`
+- Extended `utils.py` with `get_rerank_model_name`, `build_sentence_window_index` (`storage/sentence_index_w3/`, `3,405` sentence nodes), and `get_sentence_window_query_engine` (`MetadataReplacementPostProcessor("window")` + `SentenceTransformerRerank("BAAI/bge-reranker-base")`).
+- Executed `03_sentence_window_rag.ipynb` (`w=3`, `top_k=6 → top_n=2`, same generator/judge/system prompt; OTEL post-rerank context count verified at `2`; saved `results/sentence_window_w3.json`):
+  - **Overall vs `basic_v1`:** CtxRel `0.6556→0.6111` (`-0.0445`), Groundedness `0.8622→0.7056` (`-0.1566`), AnsRel `0.8667→0.6222` (`-0.2445`), **Triad `0.7948→0.6463` (`-0.1485`)**, **Coverage `0.6583→0.5194` (`-0.1389`)**, latency `4.42s→11.13s`.
+  - **By category (`Δ Triad` / `Δ Cov`):** `direct_lookup` `-0.0185 / +0.0833`, `exception_carveout` `-0.1667 / -0.2292`, `temporal_trap` `-0.2084 / -0.3229`, `cross_clause` `-0.1681 / -0.0313`.
+- **Where it won (hypothesis partially held):**
+  - `q01` found Art. 3(1) on `eu:p46` (was `p.129`): `Cov 0.750→1.000`, `Triad 0.889→0.944`.
+  - `q09` found Art. 27(1) on `eu:p69`+`p.70` (was `p.25, p.70`): `Cov 0.500→0.750`, `Triad 0.778→0.861`.
+  - `q07` found Art. 2 on `eu:p45` (was recitals `p.7, p.18`): `Triad 0.611→1.000`.
+- **Why it regressed overall (why controlled eval matters):**
+  1. **Duplicate/overlapping windows:** 6/15 queries spent both `top_n=2` slots on the **same page** (`q02`, `q03`, `q04` `p.107`, `q07` `p.45`, `q10` `p.84`, `q12` `p.121`), wasting half the context budget.
+  2. **`top_k=6` too narrow over 3,405 sentence nodes** — near-duplicate sentences crowded out Art. 113 (`q12`), Art. 99 (`q08`), and Art. 6(3) (`q04`).
+  3. **Reranker preferred verbose recitals over terse articles:** On `q06`, vector search actually retrieved `eu:p52` (#3, #4) and `eu:p53` (#6), yet `bge-reranker-base` promoted recitals `eu:p11` (`0.991`) and `eu:p10` (`0.984`) above them.
+- **Takeaway for next PRs:** Before abandoning Sentence-Window, candidate single-knob fixes are higher `top_k` + overlap/page deduplication or switching to `top_n=3–4` — and Lesson 5 (Auto-Merging) directly targets multi-clause continuity (`q08`, `q09`, `q12`).
+
