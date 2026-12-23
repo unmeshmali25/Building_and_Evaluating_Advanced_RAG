@@ -32,6 +32,7 @@ uv run python scripts/fetch_corpus.py
 - [x] `02a_judge_calibration.ipynb` — TruLens judge sanity check (`1.0` good / `0.0` bad across all 3 Triad metrics)
 - [x] `02b_rag_triad_setup.ipynb` — `TruLlama` OTEL wiring and 2-question smoke test (`q02`, `q14`)
 - [x] `02c_basic_rag_baseline_eval.ipynb` — Full 15-question Basic RAG baseline (`results/basic_rag_baseline.json`)
+- [x] `02d_expected_points_coverage.ipynb` — Reference-based Expected Points Coverage metric (calibration + `basic_v1` gap analysis)
 - [ ] `03_sentence_window_rag.ipynb` — Sentence-Window Retrieval + reranking *(upcoming)*
 - [ ] `04_automerging_rag.ipynb` — Auto-Merging Retrieval + 3-way comparison *(upcoming)*
 
@@ -39,25 +40,25 @@ uv run python scripts/fetch_corpus.py
 
 ### Overall Leaderboard
 
-| Pipeline | Version | Context Rel | Groundedness | Answer Rel | Mean |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Basic RAG** (`top_k=2`) | `basic_v1` | `0.6556` | `0.8622` | `0.8667` | `0.7948` |
-| Sentence-Window + Rerank | *TBD* | — | — | — | — |
-| Auto-Merging + Rerank | *TBD* | — | — | — | — |
+| Pipeline | Version | Context Rel | Groundedness | Answer Rel | Triad Mean | Coverage |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Basic RAG** (`top_k=2`) | `basic_v1` | `0.6556` | `0.8622` | `0.8667` | `0.7948` | `0.6583` |
+| Sentence-Window + Rerank | *TBD* | — | — | — | — | — |
+| Auto-Merging + Rerank | *TBD* | — | — | — | — | — |
 
 ### `basic_v1` by Category
 
-| Category | Count | Context Rel | Groundedness | Answer Rel | Mean |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `direct_lookup` | 3 | `0.8333` | `1.0000` | `1.0000` | `0.9444` |
-| `exception_carveout` | 4 | `0.7084` | `0.7916` | `1.0000` | `0.8333` |
-| `temporal_trap` | 4 | `0.5833` | `0.7083` | `1.0000` | `0.7639` |
-| `cross_clause` | 4 | `0.5417` | `0.9833` | `0.5000` | `0.6750` |
+| Category | Count | Context Rel | Groundedness | Answer Rel | Triad Mean | Coverage |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `direct_lookup` | 3 | `0.8333` | `1.0000` | `1.0000` | `0.9444` | `0.8056` |
+| `exception_carveout` | 4 | `0.7084` | `0.7916` | `1.0000` | `0.8333` | `0.7396` |
+| `temporal_trap` | 4 | `0.5833` | `0.7083` | `1.0000` | `0.7639` | `0.6979` |
+| `cross_clause` | 4 | `0.5417` | `0.9833` | `0.5000` | `0.6750` | `0.4271` |
 
 ## Repository Layout
 
 - `utils.py` — `.env` loading, OpenRouter LLM, local embeddings, corpus loader, and index builders
-- `eval_utils.py` — TruLens provider, SQLite session, `TruLlama` RAG Triad metrics, and JSON report helpers
+- `eval_utils.py` — TruLens provider, SQLite session, `TruLlama` RAG Triad metrics, `Expected Points Coverage` scorer, and JSON report helpers
 - `scripts/fetch_corpus.py` — Reproducible downloader for EU AI Act and NIST AI RMF 1.0 PDFs
 - `data/eval_questions.json` — 15 PDF-verified compliance questions with `expected_points` and `source_hint`
 - `results/basic_rag_baseline.json` — Saved `basic_v1` scores, retrieved pages, and judge CoT traces
