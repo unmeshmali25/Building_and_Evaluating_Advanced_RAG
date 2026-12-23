@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import contextlib
+import copy
 import io
 import json
 import math
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +24,25 @@ import utils
 DEFAULT_JUDGE_MODEL = "deepseek/deepseek-v4.1-flash-1214"
 DEFAULT_TRULENS_DB = Path("storage/trulens.sqlite")
 RAG_TRIAD_METRICS = ("Context Relevance", "Groundedness", "Answer Relevance")
+EXPECTED_POINTS_METRIC = "Expected Points Coverage"
+ALL_EVAL_METRICS = (*RAG_TRIAD_METRICS, EXPECTED_POINTS_METRIC)
+
+EXPECTED_POINTS_SYSTEM_PROMPT = (
+    "You are a strict compliance evaluation judge grading whether a candidate answer "
+    "accurately covers ONE specific required reference point for a user question.\n\n"
+    "Score on an integer scale from 0 to 2:\n"
+    "- 0 = Missing, irrelevant, refusal/abstention (e.g., 'not in provided context'), "
+    "or factually contradicts the expected point (wrong date, fine amount, threshold, or scope).\n"
+    "- 1 = Partially covered: addresses the general concept or cites the clause/article number, "
+    "but omits material specifics from the expected point (specific dates, monetary/percentage "
+    "caps, named conditions, exceptions, or obligations).\n"
+    "- 2 = Fully and accurately covered: conveys all substantive facts, conditions, figures, "
+    "dates, or exceptions stated in the expected point (exact wording is not required as long "
+    "as the meaning is complete and accurate).\n\n"
+    "First state the evaluation criteria for this expected point, then compare the candidate "
+    "answer against the expected point with concrete supporting evidence, and finally assign "
+    "the integer score (0, 1, or 2)."
+)
 
 
 def get_judge_model_slug(model: str | None = None) -> str:
@@ -232,6 +253,56 @@ def extract_cot_explanations(
     return cot
 
 
+def score_expected_points(
+    question: str,
+    response: str,
+    expected_points: list[str],
+    provider: LiteLLM | None = None,
+) -> tuple[float, list[dict]]:
+    """Score each expected point on a 0..2 rubric (normalized to 0..1) via the fixed judge."""
+    if not expected_points:
+        raise ValueError("expected_points must be a non-empty list.")
+    judge = provider or get_trulens_provider()
+    point_results: list[dict] = []
+    for point in expected_points:
+        user_prompt = (
+            f"Question:\n{question}\n\n"
+            f"Expected Point:\n{point}\n\n"
+            f"Candidate Answer:\n{response}\n\n"
+            "Does the candidate answer cover the expected point? "
+            "Return criteria, supporting_evidence, and an integer score (0, 1, or 2)."
+        )
+        score, meta = judge.generate_score_and_reasons(
+            system_prompt=EXPECTED_POINTS_SYSTEM_PROMPT,
+            user_prompt=user_prompt,
+            min_score_val=0,
+            max_score_val=2,
+            temperature=0.0,
+        )
+        score_val = float(score)
+        if not math.isfinite(score_val) or not (0.0 <= score_val <= 1.0):
+            raise ValueError(f"Invalid expected-point score: {score_val!r}")
+        reason = ""
+        if isinstance(meta, dict):
+            reason = str(
+                meta.get("reason")
+                or meta.get("reasons")
+                or meta.get("explanation")
+                or ""
+            ).strip()
+        point_results.append(
+            {
+                "point": point,
+                "score": round(score_val, 4),
+                "reason": reason,
+            }
+        )
+    mean_coverage = round(
+        sum(item["score"] for item in point_results) / len(point_results), 4
+    )
+    return mean_coverage, point_results
+
+
 def build_eval_report(
     run_rows: list[dict],
     records_df: pd.DataFrame,
@@ -260,40 +331,47 @@ def build_eval_report(
                 raise ValueError(f"Non-finite score for {row['id']} / {metric}: {val!r}")
             scores[metric] = round(val, 4)
         mean_score = round(sum(scores.values()) / len(scores), 4)
-        per_question.append(
-            {
-                "id": row["id"],
-                "category": row["category"],
-                "question": q_text,
-                "response": row["response"],
-                "expected_points": row["expected_points"],
-                "source_hint": row["source_hint"],
-                "sources": row["sources"],
-                "scores": scores,
-                "mean_score": mean_score,
-                "cot": extract_cot_explanations(rec, metric_names=metric_names),
-            }
-        )
+        entry: dict = {
+            "id": row["id"],
+            "category": row["category"],
+            "question": q_text,
+            "response": row["response"],
+            "expected_points": row["expected_points"],
+            "source_hint": row["source_hint"],
+            "sources": row["sources"],
+            "scores": scores,
+            "mean_score": mean_score,
+            "cot": extract_cot_explanations(rec, metric_names=metric_names),
+        }
+        if all(m in scores for m in RAG_TRIAD_METRICS):
+            entry["triad_mean"] = round(
+                sum(scores[m] for m in RAG_TRIAD_METRICS) / len(RAG_TRIAD_METRICS), 4
+            )
+        per_question.append(entry)
 
     def _mean(items: list[dict], metric: str) -> float:
         return round(sum(item["scores"][metric] for item in items) / len(items), 4)
 
-    overall = {metric: _mean(per_question, metric) for metric in metric_names}
-    overall["mean_score"] = round(
-        sum(item["mean_score"] for item in per_question) / len(per_question), 4
-    )
+    def _summarize(items: list[dict], metrics: tuple[str, ...] | list[str]) -> dict:
+        stats = {metric: _mean(items, metric) for metric in metrics}
+        if items and all("triad_mean" in item for item in items):
+            stats["triad_mean"] = round(
+                sum(item["triad_mean"] for item in items) / len(items), 4
+            )
+        stats["mean_score"] = round(
+            sum(item["mean_score"] for item in items) / len(items), 4
+        )
+        return stats
+
+    overall = _summarize(per_question, metric_names)
 
     by_category: dict[str, dict] = {}
     for cat in sorted({item["category"] for item in per_question}):
         subset = [item for item in per_question if item["category"] == cat]
-        cat_stats = {
+        by_category[cat] = {
             "count": len(subset),
-            **{metric: _mean(subset, metric) for metric in metric_names},
-            "mean_score": round(
-                sum(item["mean_score"] for item in subset) / len(subset), 4
-            ),
+            **_summarize(subset, metric_names),
         }
-        by_category[cat] = cat_stats
 
     return {
         "meta": {
@@ -309,6 +387,81 @@ def build_eval_report(
         "by_category": by_category,
         "per_question": per_question,
     }
+
+
+def add_expected_points_coverage(
+    report: dict,
+    provider: LiteLLM | None = None,
+    max_workers: int = 4,
+) -> dict:
+    """Score expected_points on an existing report without re-running generation or Triad."""
+    updated = copy.deepcopy(report)
+    per_question = updated.get("per_question", [])
+    if not per_question:
+        raise ValueError("Report contains no per_question entries.")
+
+    judge = provider or get_trulens_provider()
+
+    def _score_item(item: dict) -> tuple[float, list[dict]]:
+        return score_expected_points(
+            question=item["question"],
+            response=item["response"],
+            expected_points=item["expected_points"],
+            provider=judge,
+        )
+
+    workers = max(1, max_workers)
+    if workers == 1:
+        scored = [_score_item(item) for item in per_question]
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            scored = list(executor.map(_score_item, per_question))
+
+    for item, (coverage_score, point_results) in zip(per_question, scored):
+        scores = item["scores"]
+        scores[EXPECTED_POINTS_METRIC] = coverage_score
+        item["expected_points_eval"] = point_results
+        if all(m in scores for m in RAG_TRIAD_METRICS):
+            item["triad_mean"] = round(
+                sum(scores[m] for m in RAG_TRIAD_METRICS) / len(RAG_TRIAD_METRICS), 4
+            )
+        item["mean_score"] = round(sum(scores.values()) / len(scores), 4)
+
+    existing_metrics = [
+        m for m in updated.get("meta", {}).get("metrics", []) if m != EXPECTED_POINTS_METRIC
+    ]
+    all_metrics = [*existing_metrics, EXPECTED_POINTS_METRIC]
+    updated.setdefault("meta", {})["metrics"] = all_metrics
+
+    def _mean(items: list[dict], metric: str) -> float:
+        return round(sum(item["scores"][metric] for item in items) / len(items), 4)
+
+    def _summarize(items: list[dict]) -> dict:
+        stats = {metric: _mean(items, metric) for metric in all_metrics}
+        if items and all("triad_mean" in item for item in items):
+            stats["triad_mean"] = round(
+                sum(item["triad_mean"] for item in items) / len(items), 4
+            )
+        stats["mean_score"] = round(
+            sum(item["mean_score"] for item in items) / len(items), 4
+        )
+        return stats
+
+    updated["overall"] = _summarize(per_question)
+    by_category: dict[str, dict] = {}
+    for cat in sorted({item["category"] for item in per_question}):
+        subset = [item for item in per_question if item["category"] == cat]
+        by_category[cat] = {
+            "count": len(subset),
+            **_summarize(subset),
+        }
+    updated["by_category"] = by_category
+    return updated
+
+
+def load_eval_report(path: str | Path) -> dict:
+    """Load a previously saved JSON evaluation report."""
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def save_eval_report(report: dict, path: str | Path) -> Path:

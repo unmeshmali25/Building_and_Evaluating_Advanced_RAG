@@ -52,3 +52,15 @@ Brief log of each PR and key mental-model takeaways. Updated with every PR.
   - High Context Relevance + low **Groundedness / Answer Relevance** → inspect **Nemotron's CoT** + tune the **system prompt** (e.g., `q07`, `q15` using pretraining memory instead of abstaining).
   - **Controlled hill-climbing:** keep the system prompt frozen while comparing Basic → Sentence-Window → Auto-Merging, then test a dedicated single-knob system prompt PR (general rules only, never overfit to the 15 questions).
 
+## PR #11 — `feat/expected-points-metric`
+- Added reference-based `Expected Points Coverage` (`0–2` rubric normalized to `0–1`) plus `load_eval_report` and `add_expected_points_coverage` to `eval_utils.py`, while preserving `triad_mean` separately from combined `mean_score`.
+- Executed `02d_expected_points_coverage.ipynb` using the same fixed judge (`deepseek/deepseek-v4.1-flash-1214`):
+  - **Calibration (standalone Art. 50 case):** `complete=1.0` (`[1.0, 1.0, 1.0]`), `partial=0.5` (`[1.0, 0.5, 0.0]`), `wrong=0.0` (`[0.0, 0.0, 0.0]`).
+  - **`basic_v1` overall (46 points across 15 questions):** `triad_mean=0.7948` (unchanged) vs `Expected Points Coverage=0.6583` (`mean_score=0.7607`).
+  - **By category (`Triad` / `Coverage`):** `direct_lookup` `0.9444 / 0.8056`, `exception_carveout` `0.8333 / 0.7396`, `temporal_trap` `0.7639 / 0.6979`, `cross_clause` `0.6750 / 0.4271`.
+- **Key blindspots uncovered:**
+  - `q06` scored a *perfect* `1.0 / 1.0 / 1.0` Triad yet only `0.500` Coverage (recitals `eu:p9, p11` missed Art. 5(1)(h)'s 3 specific law-enforcement exceptions).
+  - `q13` (`Triad=0.944`, `Cov=0.500`) and `q12` (`Triad=0.889`, `Cov=0.625`) missed specific Art. 111/113 deadlines (`31 Dec 2030`, `2 Aug 2027`).
+  - Inverse case: `q15` (`Cov=1.000`, `Gnd=0.000`) and `q07` (`Cov=0.750`, `Gnd=0.333`) answered correctly from pretraining memory rather than retrieved context.
+- **Mental model:** RAG Triad (reference-free process diagnostics) and `Expected Points Coverage` (reference-based completeness) are complementary — Triad catches ungrounded guesses (`q15`), while Coverage catches fluent answers that silently drop required legal clauses (`q06`, `q12`, `q13`).
+

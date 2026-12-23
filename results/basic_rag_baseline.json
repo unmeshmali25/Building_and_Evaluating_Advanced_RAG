@@ -9,14 +9,17 @@
     "metrics": [
       "Context Relevance",
       "Groundedness",
-      "Answer Relevance"
+      "Answer Relevance",
+      "Expected Points Coverage"
     ]
   },
   "overall": {
     "Context Relevance": 0.6556,
     "Groundedness": 0.8622,
     "Answer Relevance": 0.8667,
-    "mean_score": 0.7948
+    "Expected Points Coverage": 0.6583,
+    "triad_mean": 0.7948,
+    "mean_score": 0.7607
   },
   "by_category": {
     "cross_clause": {
@@ -24,28 +27,36 @@
       "Context Relevance": 0.5417,
       "Groundedness": 0.9833,
       "Answer Relevance": 0.5,
-      "mean_score": 0.675
+      "Expected Points Coverage": 0.4271,
+      "triad_mean": 0.675,
+      "mean_score": 0.613
     },
     "direct_lookup": {
       "count": 3,
       "Context Relevance": 0.8333,
       "Groundedness": 1.0,
       "Answer Relevance": 1.0,
-      "mean_score": 0.9444
+      "Expected Points Coverage": 0.8056,
+      "triad_mean": 0.9444,
+      "mean_score": 0.9097
     },
     "exception_carveout": {
       "count": 4,
       "Context Relevance": 0.7084,
       "Groundedness": 0.7916,
       "Answer Relevance": 1.0,
-      "mean_score": 0.8333
+      "Expected Points Coverage": 0.7396,
+      "triad_mean": 0.8333,
+      "mean_score": 0.8099
     },
     "temporal_trap": {
       "count": 4,
       "Context Relevance": 0.5833,
       "Groundedness": 0.7083,
       "Answer Relevance": 1.0,
-      "mean_score": 0.7639
+      "Expected Points Coverage": 0.6979,
+      "triad_mean": 0.7639,
+      "mean_score": 0.7474
     }
   },
   "per_question": [
@@ -76,9 +87,10 @@
       "scores": {
         "Context Relevance": 0.6667,
         "Groundedness": 1.0,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 0.75
       },
-      "mean_score": 0.8889,
+      "mean_score": 0.8542,
       "cot": {
         "Context Relevance": [
           {
@@ -114,7 +126,30 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "Machine-based system designed to operate with varying levels of autonomy.",
+          "score": 1.0,
+          "reason": "Criteria: The candidate must state that the EU AI Act defines an AI system as a machine-based system designed to operate with varying levels of autonomy. Additional accurate details are acceptable if the core definition is fully conveyed.\nSupporting Evidence: The candidate explicitly states that the EU AI Act defines an “AI system” as a “machine-based system” and that it “operates with varying degrees of autonomy.” It also provides additional accurate details about inference, techniques, adaptiveness, and product integration, but the required core elements are fully and accurately covered."
+        },
+        {
+          "point": "May exhibit adaptiveness after deployment.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires the answer to state that an AI system may exhibit adaptiveness after deployment.\nSupporting Evidence: The candidate answer explicitly states: “The system operates with varying degrees of autonomy and may exhibit adaptiveness (self-learning) after deployment.” This directly and accurately covers the required point."
+        },
+        {
+          "point": "For explicit or implicit objectives, infers from the input it receives how to generate outputs such as predictions, content, recommendations, or decisions.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires the answer to convey that an AI system, for explicit or implicit objectives, infers from the input it receives how to generate outputs such as predictions, content, recommendations, or decisions. All substantive elements — (a) explicit or implicit objectives, (b) inference from received input, and (c) output types (predictions, content, recommendations, decisions) — must be present and accurate.\nSupporting Evidence: The candidate states the definition as a 'machine-based system that can infer—i.e., produce outputs such as predictions, content, recommendations or decisions from inputs or data' and adds that 'its objectives may be explicit or implicit.' This covers the inference-from-input element, the full list of output types (predictions, content, recommendations, decisions), and the explicit-or-implicit objectives condition. The additional detail about autonomy, adaptiveness, and product embedding is consistent with the Act's definition and does not contradict the expected point."
+        },
+        {
+          "point": "Outputs can influence physical or virtual environments.",
+          "score": 0.0,
+          "reason": "Criteria: The candidate must state that an AI system’s outputs can influence physical or virtual environments, as part of the EU AI Act definition.\nSupporting Evidence: The candidate accurately describes several elements of the EU AI Act definition, including machine-based inference, outputs such as predictions/content/recommendations/decisions, autonomy, adaptiveness, and use as a standalone or embedded component. However, it does not mention the required element that the system’s outputs can influence physical or virtual environments. Because the specific expected point is entirely omitted, the answer does not cover it."
+        }
+      ],
+      "triad_mean": 0.8889
     },
     {
       "id": "q02",
@@ -141,7 +176,8 @@
       "scores": {
         "Context Relevance": 1.0,
         "Groundedness": 1.0,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 1.0
       },
       "mean_score": 1.0,
       "cot": {
@@ -179,7 +215,20 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "GOVERN, MAP, MEASURE, and MANAGE.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires naming the four NIST AI RMF 1.0 Core functions: GOVERN, MAP, MEASURE, and MANAGE (with the question also asking which is cross-cutting, which is GOVERN). A full score requires all four functions plus the correct identification of GOVERN as cross-cutting.\nSupporting Evidence: Candidate answer states: 'The four core functions are GOVERN, MAP, MEASURE, and MANAGE.' It further adds 'GOVERN is explicitly designed as a cross-cutting function that informs and is infused throughout the other three functions.' All four function names match the expected point exactly and the cross-cutting identification is accurate."
+        },
+        {
+          "point": "GOVERN is explicitly designed to be a cross-cutting function that informs and is infused throughout the other three functions.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires identifying GOVERN as the explicitly designed cross-cutting function of the NIST AI RMF 1.0 Core that informs and is infused throughout the other three functions (MAP, MEASURE, MANAGE).\nSupporting Evidence: The candidate answer lists the four core functions (GOVERN, MAP, MEASURE, MANAGE) and states: 'GOVERN is explicitly designed as a cross-cutting function that informs and is infused throughout the other three functions.' This matches the expected point's substantive facts, including the cross-cutting designation and the 'informs and is infused throughout' condition."
+        }
+      ],
+      "triad_mean": 1.0
     },
     {
       "id": "q03",
@@ -207,9 +256,10 @@
       "scores": {
         "Context Relevance": 0.8333,
         "Groundedness": 1.0,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 0.6667
       },
-      "mean_score": 0.9444,
+      "mean_score": 0.875,
       "cot": {
         "Context Relevance": [
           {
@@ -245,7 +295,25 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "Valid and reliable; safe; secure and resilient; accountable and transparent; explainable and interpretable; privacy-enhanced; and fair with harmful bias managed.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires the answer to list all seven characteristics of trustworthy AI systems from NIST AI RMF 1.0: valid and reliable; safe; secure and resilient; accountable and transparent; explainable and interpretable; privacy-enhanced; and fair with harmful bias managed. The question also asks which is the necessary base condition, which per NIST is valid and reliable.\nSupporting Evidence: The candidate answer enumerates all seven characteristics exactly as expected: (1) Valid and reliable, (2) Safe, (3) Secure and resilient, (4) Accountable and transparent, (5) Explainable and interpretable, (6) Privacy-enhanced, (7) Fair with harmful bias managed. It additionally correctly identifies 'valid and reliable' as the necessary base condition for trustworthiness, matching NIST AI RMF 1.0 guidance. No facts are omitted or contradicted."
+        },
+        {
+          "point": "Valid and reliable is shown as the base and necessary condition of trustworthiness.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires stating that 'valid and reliable' is identified as the base and necessary condition of trustworthiness in NIST AI RMF 1.0. The candidate must accurately convey this specific characteristic and its role as the necessary base condition.\nSupporting Evidence: The candidate answer lists the seven characteristics and explicitly states: 'Among these, valid and reliable is identified as the necessary base condition for trustworthiness.' This directly and accurately covers the expected point, including both the named characteristic and its role as the necessary base condition."
+        },
+        {
+          "point": "Accountable and transparent relates to all other characteristics.",
+          "score": 0.0,
+          "reason": "Criteria: The expected point states that 'Accountable and transparent' relates to all other characteristics (i.e., it is the characteristic that connects to/is the base condition for all others). The candidate must correctly identify the seven characteristics and correctly name accountable and transparent as the one relating to all others / necessary base condition.\nSupporting Evidence: The candidate correctly lists all seven characteristics of trustworthy AI (valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpretable, privacy-enhanced, fair with harmful bias managed). However, when asked which is the necessary base condition, the candidate answers 'valid and reliable' instead of 'accountable and transparent.' This directly contradicts the expected point, which holds that accountable and transparent relates to all other characteristics."
+        }
+      ],
+      "triad_mean": 0.9444
     },
     {
       "id": "q04",
@@ -274,9 +342,10 @@
       "scores": {
         "Context Relevance": 0.6667,
         "Groundedness": 1.0,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 0.875
       },
-      "mean_score": 0.8889,
+      "mean_score": 0.8854,
       "cot": {
         "Context Relevance": [
           {
@@ -312,7 +381,30 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "Exempt if it does not pose a significant risk of harm to health, safety, or fundamental rights (including not materially influencing the outcome of decision making).",
+          "score": 1.0,
+          "reason": "Criteria: The candidate must accurately state that an Annex III AI system avoids high-risk classification under Article 6(3) when it does not pose a significant risk of harm to health, safety, or fundamental rights, including by not materially influencing the outcome of decision-making, and must also correctly identify when the exemption never applies.\nSupporting Evidence: The candidate accurately states the core exemption condition: the system must not pose a significant risk of harm to health, safety, or fundamental rights of natural persons, including by not materially influencing the outcome of decision-making. It also correctly lists the additional Article 6(3) conditions and correctly states that the exemption never applies where the AI system performs profiling of natural persons. This fully covers the expected point and the question's second part."
+        },
+        {
+          "point": "Must fulfill one of four conditions: (a) narrow procedural task; (b) improves the result of a previously completed human activity; (c) detects decision-making patterns or deviations without replacing or influencing the previously completed human assessment without proper human review; or (d) preparatory task to an Annex III assessment.",
+          "score": 1.0,
+          "reason": "Criteria: The candidate must accurately cover the Article 6(3) exemption conditions for Annex III AI systems: at least one of four conditions — narrow procedural task; improving a previously completed human activity; detecting decision-making patterns/deviations without replacing or improperly influencing prior human assessment; or preparatory task to an Annex III assessment. The answer should not contradict the expected point; additional correct detail is acceptable.\nSupporting Evidence: The candidate states all four conditions: (1) 'narrow procedural task'; (2) 'improve the result of a previously completed human activity'; (3) 'detect decision-making patterns or deviations ... not meant to replace or influence the previously completed human assessment (without proper human review)'; and (4) 'preparatory task for an assessment relevant to the use cases listed in Annex III.' It also correctly adds the Article 6(3) safeguard that the exemption does not apply to systems performing profiling of natural persons."
+        },
+        {
+          "point": "Never applies where the AI system performs profiling of natural persons.",
+          "score": 1.0,
+          "reason": "Criteria: The candidate must state that the Article 6(3) exemption never applies where the AI system performs profiling of natural persons.\nSupporting Evidence: The candidate explicitly states: 'this exemption never applies when the AI system performs profiling of natural persons – in that case the system is always considered high-risk, regardless of whether the other conditions are met.' This directly and accurately covers the expected point."
+        },
+        {
+          "point": "A provider claiming non-high-risk status must document its assessment before placing the system on the market or putting it into service, and register under Article 49(2).",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires the answer to state that a provider claiming non-high-risk status under Article 6(3) must (a) document its assessment of whether the Annex III system qualifies for the exemption before placing it on the market or putting it into service, and (b) register the system under Article 49(2). Full credit requires both obligations; partial credit if the answer addresses Article 6(3) generally but omits these material specifics; zero if it contradicts or is irrelevant.\nSupporting Evidence: The candidate answer accurately describes the substantive Article 6(3) exemption conditions (no significant risk of harm, plus one of the four listed conditions: narrow procedural task, improving a previously completed human activity, detecting decision-making patterns/deviations, or preparatory task) and correctly states the exemption never applies where the system performs profiling of natural persons. However, it says nothing about the provider's obligation to document the Article 6(3) assessment before placing the system on the market or putting it into service, nor about the registration requirement under Article 49(2). These are the two substantive elements of the expected point, and both are absent. Because the answer engages with Article 6(3) and its exemption/exception framework but omits the material documentation and registration obligations, it is only partially covered."
+        }
+      ],
+      "triad_mean": 0.8889
     },
     {
       "id": "q05",
@@ -340,7 +432,8 @@
       "scores": {
         "Context Relevance": 0.6667,
         "Groundedness": 0.8333,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 0.8333
       },
       "mean_score": 0.8333,
       "cot": {
@@ -378,7 +471,25 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "Exempt from Article 53(1)(a) (technical documentation) and Article 53(1)(b) (information and documentation for downstream AI system providers).",
+          "score": 1.0,
+          "reason": "Criteria: The candidate must identify that free and open-source GPAI model providers are exempt from Article 53(1)(a) (technical documentation) and Article 53(1)(b) (information/documentation for downstream AI system providers), and accurately state what removes the exemption (the model being a systemic-risk GPAI model).\nSupporting Evidence: Candidate answer states: 'Providers of free and open-source general-purpose AI models are exempt from the obligations set out in Article 53(1), points (a) and (b)' — directly matching the expected point. It also notes the exemption is removed when the model 'presents systemic risks', which aligns with Article 53(2)'s proviso for systemic-risk GPAI models."
+        },
+        {
+          "point": "Applies only if released under a free and open-source licence allowing access, usage, modification, and distribution, with parameters (including weights), model architecture, and usage information made publicly available.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires the answer to state that the Article 53(2) exemption applies only where the model is released under a free and open-source licence that permits access, use, modification, and distribution, and where the parameters (including weights), model architecture, and usage information are made publicly available.\nSupporting Evidence: The candidate correctly identifies that the exemption concerns Article 53(1)(a) and (b) and that systemic-risk GP AI models lose the exemption. However, it does not state the required licence conditions—access, usage, modification, and distribution—nor that the parameters/weights, model architecture, and usage information must be publicly available. It only refers generally to 'free and open-source' models."
+        },
+        {
+          "point": "The exemption does not apply to general-purpose AI models with systemic risks.",
+          "score": 1.0,
+          "reason": "Criteria: The candidate must convey that the Article 53(2) free and open-source exemption is removed for general-purpose AI models with systemic risks.\nSupporting Evidence: The candidate states: 'This exemption does not apply when the model is a general-purpose AI model that presents systemic risks – in that case the exception is removed and the provider must comply with those obligations.' This directly and accurately covers the expected point."
+        }
+      ],
+      "triad_mean": 0.8333
     },
     {
       "id": "q06",
@@ -407,9 +518,10 @@
       "scores": {
         "Context Relevance": 1.0,
         "Groundedness": 1.0,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 0.5
       },
-      "mean_score": 1.0,
+      "mean_score": 0.875,
       "cot": {
         "Context Relevance": [
           {
@@ -445,7 +557,30 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "Not completely banned: prohibited unless and in so far as strictly necessary for one of three objectives.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires stating that real-time remote biometric identification in publicly accessible spaces for law enforcement is not completely banned, but is prohibited unless and insofar as strictly necessary for one of three specified objectives. A fully accurate answer must convey both the non-absolute nature of the prohibition and the narrow exception limited to those three objectives.\nSupporting Evidence: The candidate correctly states that the use is not an absolute ban and that it is prohibited except in narrowly defined, exhaustively listed situations where strictly necessary. However, it does not identify or describe the three specific objectives required by Article 5(1)(h). Instead, it refers generally to a 'substantial public interest that outweighs the risks,' which is not the same as enumerating the three narrow objectives. Thus the general concept is covered, but a material specific condition is omitted."
+        },
+        {
+          "point": "(i) Targeted search for specific victims of abduction, trafficking in human beings, or sexual exploitation, or missing persons.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires identifying the specific narrow exception under Article 5(1)(h) of the EU AI Act: the targeted search for specific victims of abduction, trafficking in human beings, or sexual exploitation, or missing persons. A full answer must convey these named conditions; a partial answer would only note that narrow exceptions exist without specifying them.\nSupporting Evidence: The candidate answer correctly states that real-time remote biometric identification for law enforcement in publicly accessible spaces is not an absolute ban and is prohibited except in a limited set of narrowly defined, exhaustively listed situations where strictly necessary for a substantial public interest outweighing risks. However, it never identifies the actual enumerated exception(s) — specifically the targeted search for specific victims of abduction, trafficking in human beings, or sexual exploitation, or missing persons. It also does not cite Article 5(1)(h). Thus the general concept of narrow exceptions is addressed, but the material specifics of the expected point are omitted."
+        },
+        {
+          "point": "(ii) Prevention of a specific, substantial, and imminent threat to life or physical safety, or a genuine present or foreseeable threat of a terrorist attack.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires the candidate to identify the specific narrow exceptions to the Article 5(1)(h) ban on real-time remote biometric identification for law enforcement: (a) prevention of a specific, substantial, and imminent threat to life or physical safety, and (b) a genuine present or foreseeable threat of a terrorist attack. A score of 2 requires conveying these substantive conditions; a score of 1 applies if the answer only addresses the general concept that the ban is not absolute and has narrow exceptions without naming the specific grounds; a score of 0 applies if it says the ban is absolute or contradicts the expected point.\nSupporting Evidence: The candidate correctly states that the prohibition is not absolute and that it applies except in a limited set of narrowly defined, exhaustively listed situations where use is strictly necessary to achieve a substantial public interest outweighing the risks. This captures the general structure of Article 5(1)(h) (narrow, exhaustive exceptions). However, it omits the material specifics of the expected point: it never mentions the prevention of a specific, substantial, and imminent threat to life or physical safety, nor the genuine present or foreseeable threat of a terrorist attack. The vague reference to 'substantial public interest' does not substitute for these named conditions. Thus the answer partially covers the concept but omits the required specifics."
+        },
+        {
+          "point": "(iii) Localisation or identification of a suspect for an Annex II criminal offence punishable by a custodial sentence or detention order for a maximum period of at least four years.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires the answer to identify the specific Article 5(1)(h) exception permitting real-time remote biometric identification for the localisation or identification of a suspect in connection with an Annex II criminal offence punishable by a custodial sentence or detention order for a maximum period of at least four years. To score 2, the answer must convey this exception's substantive elements: (a) localisation/identification of a suspect, (b) an Annex II criminal offence, and (c) a maximum custodial sentence/detention order of at least four years. A score of 1 applies if the answer only generally acknowledges that narrow exceptions exist without the specific conditions; 0 if it denies exceptions or contradicts the point.\nSupporting Evidence: The candidate answer states only that real-time RBI is 'prohibited except in a limited set of narrowly defined, exhaustively listed situations where the use is strictly necessary to achieve a substantial public interest that outweighs the risks.' It correctly conveys that the prohibition is not absolute and that narrow exceptions exist, but it omits the specific exception entirely: there is no mention of localisation/identification of a suspect, no reference to an Annex II criminal offence, and no reference to the four-year maximum custodial sentence/detention threshold. Thus the general concept is addressed but the material specifics of the expected point are missing."
+        }
+      ],
+      "triad_mean": 1.0
     },
     {
       "id": "q07",
@@ -472,9 +607,10 @@
       "scores": {
         "Context Relevance": 0.5,
         "Groundedness": 0.3333,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 0.75
       },
-      "mean_score": 0.6111,
+      "mean_score": 0.6458,
       "cot": {
         "Context Relevance": [
           {
@@ -510,7 +646,20 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "Does not apply to AI systems placed on the market, put into service, or used exclusively for military, defence, or national security purposes, regardless of the type of entity carrying out those activities.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires stating that the EU AI Act does not apply to AI systems placed on the market, put into service, or used exclusively for military, defence, or national security purposes, regardless of the type of entity carrying out those activities.\nSupporting Evidence: The candidate answer states the Act does not apply to AI systems used exclusively for military, defence, or national-security purposes, that they are expressly excluded from scope, and that this applies irrespective of whether the entity is public or private. This covers the exclusion and the 'regardless of entity type' condition. It does not explicitly mention 'placed on the market' or 'put into service' in the military/defence/national-security sentence, but it does mention those concepts in the following paragraph regarding third-country authorities. The core expected point is fully conveyed: exclusive military/defence/national security use is excluded regardless of entity type."
+        },
+        {
+          "point": "Does not apply to public authorities in a third country or international organisations acting under international cooperation or agreements for law enforcement and judicial cooperation with the Union or Member States, provided adequate safeguards exist for fundamental rights and freedoms.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires stating that the EU AI Act does not apply to public authorities in a third country or international organisations when acting under international cooperation or agreements with the Union or Member States for law enforcement and judicial cooperation, and that this exclusion is conditional on adequate safeguards for fundamental rights and freedoms.\nSupporting Evidence: The candidate answer states that the Act does not automatically extend to third-country public authorities cooperating with the EU on law-enforcement activities and that otherwise their use falls outside the Regulation’s scope. This partially captures the exclusion for third-country public authorities in law-enforcement cooperation. However, it omits key expected specifics: it does not mention international organisations, judicial cooperation, the requirement of acting under international cooperation or agreements with the Union or Member States, or the condition that adequate safeguards exist for fundamental rights and freedoms. Its additional market/put-into-service framing is not the same as the expected conditional exclusion."
+        }
+      ],
+      "triad_mean": 0.6111
     },
     {
       "id": "q08",
@@ -539,9 +688,10 @@
       "scores": {
         "Context Relevance": 0.5,
         "Groundedness": 0.9333,
-        "Answer Relevance": 0.3333
+        "Answer Relevance": 0.3333,
+        "Expected Points Coverage": 0.375
       },
-      "mean_score": 0.5889,
+      "mean_score": 0.5354,
       "cot": {
         "Context Relevance": [
           {
@@ -577,7 +727,30 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "Article 5 prohibited practices: up to EUR 35 000 000 or up to 7 % of total worldwide annual turnover for the preceding financial year, whichever is higher.",
+          "score": 0.0,
+          "reason": "Criteria: The expected point requires the answer to state the Article 99(3) tier for Article 5 prohibited-practice infringements: fines of up to EUR 35,000,000 or, for undertakings, up to 7% of total worldwide annual turnover for the preceding financial year, whichever is higher. To score 2, the answer must convey both the EUR 35 million figure and the 7% turnover figure (with the 'whichever is higher' rule) as the top tier for prohibited practices.\nSupporting Evidence: The candidate answer discusses only paragraph 5 (EUR 7,500,000 or 1% of worldwide annual turnover for supplying incorrect/misleading information) and generically notes that 'Other tiers are defined in paragraphs 3 and 4 of the same article (different percentage- or amount-based limits for other types of violations).' It never mentions the Article 5 prohibited-practices tier, never cites EUR 35,000,000, and never cites the 7% worldwide turnover cap. The expected figures and the 'whichever is higher' rule for the highest tier are entirely absent."
+        },
+        {
+          "point": "Article 99(4) operator, notified body, and transparency obligations (Articles 16, 22, 23, 24, 26, 31/33/34, and 50): up to EUR 15 000 000 or up to 3 % of total worldwide annual turnover, whichever is higher.",
+          "score": 0.0,
+          "reason": "Criteria: The expected point requires stating Article 99(4)'s fine tier for operators, notified bodies, and transparency obligations (Articles 16, 22, 23, 24, 26, 31/33/34, and 50): up to EUR 15,000,000 or up to 3% of total worldwide annual turnover, whichever is higher.\nSupporting Evidence: The candidate answer discusses Article 99 generally, correctly describes paragraph 5 (EUR 7,500,000 or 1%) and paragraph 6's SME/start-up cap rule (lower of the amounts/percentages in paragraphs 3, 4, and 5). However, it never states the paragraph 4 tier figures: EUR 15,000,000 or 3% of total worldwide annual turnover, whichever is higher. It only says 'Other tiers are defined in paragraphs 3 and 4 ... (different percentage- or amount-based limits for other types of violations),' omitting the specific monetary cap, percentage, and the covered obligations/articles. Thus the expected point's substantive specifics are missing."
+        },
+        {
+          "point": "Article 99(5) incorrect, incomplete, or misleading information to notified bodies or national competent authorities: up to EUR 7 500 000 or up to 1 % of total worldwide annual turnover, whichever is higher.",
+          "score": 1.0,
+          "reason": "Criteria: The candidate must accurately state the Article 99(5) fine tier for supplying incorrect, incomplete, or misleading information to notified bodies or national competent authorities: up to EUR 7,500,000 or up to 1% of total worldwide annual turnover, whichever is higher.\nSupporting Evidence: The candidate explicitly identifies paragraph 5 and states that for supplying incorrect, incomplete, or misleading information to notified bodies or national competent authorities, the fine may be up to EUR 7,500,000 or, for an undertaking, up to 1% of total worldwide annual turnover for the preceding financial year, whichever is higher. This fully matches the expected point, including the monetary amount, percentage, and 'whichever is higher' rule."
+        },
+        {
+          "point": "Article 99(6) SMEs including start-ups: each fine is capped at the percentage or amount, whichever is lower.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires that Article 99(6) caps each fine for SMEs, including start-ups, at whichever is lower: the applicable percentage of turnover or the fixed monetary amount. The answer must accurately convey that the lower-of-two rule applies to each fine, not that the lowest cap across all tiers is selected.\nSupporting Evidence: The candidate correctly cites Article 99(6) and states that for SMEs, including start-ups, the fine is the lower of the amounts or percentages referred to in paragraphs 3, 4 and 5, rather than the higher alternative. However, it then inaccurately says the fine 'cannot exceed the smallest limit among the three tiers,' which misstates the rule: Article 99(6) applies the lower of the percentage or amount for the relevant fine, not the smallest limit across all three tiers. Thus the core concept is addressed but with a material inaccuracy in the explanation."
+        }
+      ],
+      "triad_mean": 0.5889
     },
     {
       "id": "q09",
@@ -606,9 +779,10 @@
       "scores": {
         "Context Relevance": 0.6667,
         "Groundedness": 1.0,
-        "Answer Relevance": 0.6667
+        "Answer Relevance": 0.6667,
+        "Expected Points Coverage": 0.5
       },
-      "mean_score": 0.7778,
+      "mean_score": 0.7084,
       "cot": {
         "Context Relevance": [
           {
@@ -644,7 +818,30 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "Required prior to first use by deployers that are bodies governed by public law, private entities providing public services, and deployers of high-risk AI systems listed in Annex III points 5(b) and 5(c).",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires identifying that a FRIA must be performed prior to first use by: (1) deployers that are bodies governed by public law, (2) private entities providing public services, and (3) deployers of high-risk AI systems specifically listed in Annex III points 5(b) and 5(c). The answer must accurately convey those categories and the timing requirement.\nSupporting Evidence: The candidate correctly states that deployers that are bodies governed by public law or private entities providing public services must carry out a FRIA, and that it must be done before the system is first used. It also refers to deployers of high-risk AI systems listed in the annex and gives banking/insurance examples, which broadly correspond to Annex III points 5(b) and 5(c). However, it does not specify the exact Annex III points 5(b) and 5(c), and its phrase 'listed in the annex' is overbroad because not all Annex III high-risk systems trigger a FRIA for private deployers. Thus the expected point is only partially covered."
+        },
+        {
+          "point": "Excludes high-risk AI systems in Annex III point 2.",
+          "score": 0.0,
+          "reason": "Criteria: The expected point requires the answer to state that Article 27 FRIA excludes high-risk AI systems in Annex III point 2 (i.e., AI systems used in critical infrastructure).\nSupporting Evidence: The candidate answer describes who must perform the FRIA, what it must cover, timing, notification, and DPIA complementarity, but never mentions the exclusion of Annex III point 2. It only refers generally to 'the high-risk AI systems listed in the annex' without identifying the excluded area. Thus the specific required exclusion is missing."
+        },
+        {
+          "point": "Must cover: deployer processes; period and frequency of use; categories of natural persons and groups likely to be affected; specific risks of harm (taking into account Article 13 provider info); human oversight implementation; and measures to be taken if risks materialise, including internal governance and complaint mechanisms.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires the FRIA to cover all listed substantive elements: deployer processes; period and frequency of use; categories of natural persons and groups likely affected; specific risks of harm taking into account Article 13 provider information; human oversight implementation; and measures if risks materialise, including internal governance and complaint mechanisms. A score of 2 requires all these elements; a score of 1 applies if the answer addresses the general concept but omits material specifics; 0 applies if missing, irrelevant, or contradictory.\nSupporting Evidence: The candidate correctly states that deployers must identify specific risks to affected individuals or groups and measures to be taken if risks materialise. However, it omits several required specifics: deployer processes, period and frequency of use, categories of natural persons/groups, consideration of Article 13 provider information, human oversight implementation, and internal governance and complaint mechanisms. It also does not mention the excluded Annex III area, though the expected point focuses on the assessment content. Thus the answer partially covers the expected point but omits material details."
+        },
+        {
+          "point": "Deployer must notify the market surveillance authority using the AI Office template (subject to the Article 46(1) exemption), and the FRIA complements any GDPR Article 35 or Directive (EU) 2016/680 Article 27 DPIA.",
+          "score": 1.0,
+          "reason": "Criteria: The candidate must state that the deployer notifies the market surveillance authority using the AI Office/prescribed template, subject to the Article 46(1) exemption, and that the FRIA complements an existing GDPR Article 35 or Directive (EU) 2016/680 Article 27 DPIA.\nSupporting Evidence: The candidate states that after the assessment the deployer must notify the market surveillance authority of the results using the prescribed template, unless an Article 46(1) exemption applies, and that the FRIA shall complement any existing data-protection impact assessment. This covers the notification obligation, template, exemption, and complementary DPIA relationship. It does not name GDPR Article 35 or Directive (EU) 2016/680 Article 27 specifically, but it accurately conveys the substantive requirement that the FRIA complements any existing DPIA."
+        }
+      ],
+      "triad_mean": 0.7778
     },
     {
       "id": "q10",
@@ -672,9 +869,10 @@
       "scores": {
         "Context Relevance": 0.6667,
         "Groundedness": 1.0,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 0.8333
       },
-      "mean_score": 0.8889,
+      "mean_score": 0.875,
       "cot": {
         "Context Relevance": [
           {
@@ -710,7 +908,25 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "Classified as systemic risk if it has high-impact capabilities (presumed when cumulative training compute exceeds 10^25 floating point operations) or based on a Commission decision ex officio or following a qualified alert from the scientific panel under Annex XIII criteria.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires coverage of both routes to systemic-risk classification: (1) high-impact capabilities, with a presumption where cumulative training compute exceeds 10^25 floating point operations; and (2) a Commission decision ex officio or following a qualified alert from the scientific panel under Annex XIII criteria. The reassessment timing is not part of this expected point, though it may be relevant to the broader question.\nSupporting Evidence: The candidate correctly states that the Commission may designate a model as having systemic risk on its own initiative or following a qualified alert from the scientific panel using Annex XIII criteria. However, it omits the high-impact capabilities route entirely and does not mention the 10^25 floating point operations presumption. Instead, it frames classification around the Commission finding the provider’s arguments insufficient, which does not cover the required high-impact-capabilities criterion. The added reassessment details are accurate-sounding but do not cure the missing classification element."
+        },
+        {
+          "point": "A provider whose model is designated by the Commission may request reassessment with objective, detailed, and new reasons at the earliest six months after the designation decision.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires that a provider whose model is designated by the Commission may request reassessment only at the earliest six months after the designation decision, and that the request be based on objective, detailed, and new reasons. Full credit requires covering both the six-month timing condition and the substantive nature of the reasons.\nSupporting Evidence: The candidate answer states that a provider may ask the Commission to reassess the designation 'only after at least six months have elapsed since the original designation decision' and that 'the request must contain objective, detailed, and new reasons that have arisen since the designation.' This accurately covers the expected timing condition and the required nature of the reasons. The additional reference to a further six-month period after a reassessment does not contradict the expected point."
+        },
+        {
+          "point": "If the Commission maintains the designation, the provider may request another reassessment at the earliest six months after that decision.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires that, where the Commission maintains a systemic-risk designation after reassessment, the provider may request a further reassessment no earlier than six months after that decision. The candidate must accurately convey this six-month waiting period following a decision maintaining the designation.\nSupporting Evidence: The candidate states that a provider may request reassessment 'if the Commission decides to keep the designation after a reassessment, after another six-month period.' This directly and accurately covers the expected point: after the Commission maintains the designation, another reassessment request is possible only after six months. The additional detail about objective, detailed, and new reasons does not conflict with the expected point."
+        }
+      ],
+      "triad_mean": 0.8889
     },
     {
       "id": "q11",
@@ -737,9 +953,10 @@
       "scores": {
         "Context Relevance": 0.3333,
         "Groundedness": 1.0,
-        "Answer Relevance": 0.0
+        "Answer Relevance": 0.0,
+        "Expected Points Coverage": 0.0
       },
-      "mean_score": 0.4444,
+      "mean_score": 0.3333,
       "cot": {
         "Context Relevance": [
           {
@@ -775,7 +992,20 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "The EU AI Act is a binding EU regulation applying to providers and deployers in the Union as well as third-country providers and deployers whose AI system output is used in the Union, backed by administrative fines up to EUR 35 000 000 or 7 % of global annual turnover.",
+          "score": 0.0,
+          "reason": "Criteria: The expected point requires stating that the EU AI Act is a binding EU regulation applying to providers and deployers in the Union plus third-country providers/deployers whose AI system output is used in the Union, and that it is backed by administrative fines up to EUR 35,000,000 or 7% of global annual turnover. A score of 2 requires all these substantive facts; 1 requires partial coverage (e.g., general concept of binding regulation or scope without the fine figures); 0 applies to missing, irrelevant, or abstaining answers.\nSupporting Evidence: The candidate answer explicitly declines to answer, stating 'The provided context does not contain any information about the EU AI Act, so a comparison ... cannot be made from the given material.' It provides no information about the EU AI Act's binding legal nature, its territorial scope (Union providers/deployers and third-country providers/deployers whose output is used in the Union), or the administrative fine thresholds of EUR 35,000,000 or 7% of global annual turnover. This is a pure abstention, which maps to score 0."
+        },
+        {
+          "point": "NIST AI RMF 1.0 is explicitly voluntary, rights-preserving, non-sector-specific, and use-case agnostic, with no legal mandate or statutory penalties.",
+          "score": 0.0,
+          "reason": "Criteria: The expected point requires stating that NIST AI RMF 1.0 is explicitly voluntary, rights-preserving, non-sector-specific, and use-case agnostic, and that it carries no legal mandate or statutory penalties. A full score (2) requires conveying all of these substantive attributes; a partial score (1) would apply if the answer addressed the voluntary/non-binding nature generally but omitted material specifics; a score of 0 applies to refusals, abstentions, or answers that fail to address the point or contradict it.\nSupporting Evidence: The candidate answer states only that 'The provided context does not contain any information about the EU AI Act, so a comparison of legal enforceability and scope of application between the EU AI Act and the NIST AI RMF 1.0 cannot be made from the given material.' This is an abstention/refusal based on missing context. It contains no mention of NIST AI RMF 1.0 being voluntary, rights-preserving, non-sector-specific, use-case agnostic, or lacking legal mandate/statutory penalties. Therefore none of the substantive facts in the expected point are covered."
+        }
+      ],
+      "triad_mean": 0.4444
     },
     {
       "id": "q12",
@@ -804,9 +1034,10 @@
       "scores": {
         "Context Relevance": 0.6667,
         "Groundedness": 1.0,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 0.625
       },
-      "mean_score": 0.8889,
+      "mean_score": 0.8229,
       "cot": {
         "Context Relevance": [
           {
@@ -842,7 +1073,30 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "Chapters I and II apply from 2 February 2025.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires stating that Chapters I and II of the EU AI Act apply from 2 February 2025. A fully correct answer must include that date and chapter scope accurately; additional correct details about other phased dates do not detract from coverage.\nSupporting Evidence: The candidate answer explicitly states: 'Chapters I and II (General Provisions): 2 February 2025.' This matches the expected point exactly in scope and date."
+        },
+        {
+          "point": "Chapter III Section 4, Chapter V (GPAI), Chapter VII, Chapter XII (except Article 101), and Article 78 apply from 2 August 2025.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires stating that Chapter III Section 4, Chapter V (GPAI), Chapter VII, Chapter XII (except Article 101), and Article 78 all apply from 2 August 2025. Full credit requires conveying the 2 August 2025 date together with the full set of provisions covered by that date; partial credit is given if the date and GPAI are correctly cited but the other listed provisions are omitted.\nSupporting Evidence: The candidate correctly states that Chapter V (General-purpose AI models) applies from 2 August 2025, which matches the expected date and one of the listed provisions. However, the candidate omits the other provisions that also apply from 2 August 2025: Chapter III Section 4, Chapter VII, Chapter XII (except Article 101), and Article 78. The candidate's other dates (Chapters I and II: 2 February 2025; general application: 2 August 2026; Article 6(1): 2 August 2026) are accurate under Article 113 but do not address the omitted items of the expected point. Thus the expected point is only partially covered."
+        },
+        {
+          "point": "General application begins on 2 August 2026.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires stating that the EU AI Act's general application begins on 2 August 2026. The candidate must accurately convey this date and scope.\nSupporting Evidence: The candidate explicitly lists 'General application of the Regulation: 2 August 2026,' which directly and accurately covers the expected point. Additional details about other phased dates and transitional rules do not detract from this coverage."
+        },
+        {
+          "point": "Article 6(1) and corresponding obligations apply from 2 August 2027.",
+          "score": 0.0,
+          "reason": "Criteria: The expected point requires the answer to state that Article 6(1) and its corresponding obligations apply from 2 August 2027. A candidate that gives a different date (e.g., 2 August 2026) factually contradicts the expected point and must score 0.\nSupporting Evidence: The candidate lists the phased dates as: Chapters I and II — 2 February 2025; Chapter V (GPAI) — 2 August 2025; general application — 2 August 2026; and Article 6(1) high-risk systems — 2 August 2026, adding transitional rules about systems placed on the market before that date and public-authority systems by 2 August 2030. The expected point is that Article 6(1) and corresponding obligations apply from 2 August 2027. The candidate instead assigns 2 August 2026 to Article 6(1) high-risk systems, which is a direct factual contradiction of the required date (the 2026 date is the general application date, not the Article 6(1) date). Although the candidate correctly covers the other phases, the specific expected point is stated incorrectly, so it falls under the 'factually contradicts the expected point (wrong date)' category."
+        }
+      ],
+      "triad_mean": 0.8889
     },
     {
       "id": "q13",
@@ -870,9 +1124,10 @@
       "scores": {
         "Context Relevance": 0.8333,
         "Groundedness": 1.0,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 0.5
       },
-      "mean_score": 0.9444,
+      "mean_score": 0.8333,
       "cot": {
         "Context Relevance": [
           {
@@ -908,7 +1163,25 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "General-purpose AI models placed on the market before 2 August 2025 must comply by 2 August 2027.",
+          "score": 1.0,
+          "reason": "Criteria: The answer must state that general-purpose AI models already placed on the market before 2 August 2025 must comply by 2 August 2027, and may compare this with the later deadline for legacy high-risk AI systems intended for public authorities.\nSupporting Evidence: The candidate explicitly states: 'providers of general-purpose AI models that were already on the market before 2 August 2025 must achieve compliance by 2 August 2027.' It also correctly contrasts this with legacy high-risk AI systems intended for public authorities, which have until 2 August 2030, and notes the GPAI deadline is three years earlier."
+        },
+        {
+          "point": "Legacy high-risk AI systems (other than Annex X large-scale IT systems) placed before 2 August 2026 are covered only if subject to significant changes in their designs, except those intended to be used by public authorities must comply by 2 August 2030.",
+          "score": 0.5,
+          "reason": "Criteria: The expected point requires coverage of the Article 111 transitional rule for legacy high-risk AI systems: systems other than Annex X large-scale IT systems placed on the market before 2 August 2026 are covered only if their design undergoes significant changes, while legacy high-risk systems intended for use by public authorities must comply by 2 August 2030. The answer should accurately convey these conditions and the public-authority deadline.\nSupporting Evidence: The candidate correctly states that legacy high-risk AI systems intended for use by public authorities have until 2 August 2030 to comply. However, it omits several material elements of the expected point: the 2 August 2026 placement cutoff, the condition that legacy high-risk systems are covered only if subject to significant design changes, and the exclusion for Annex X large-scale IT systems. It also discusses the GPAI deadline of 2 August 2027, which is relevant to the question but does not fill the omitted legacy high-risk conditions. Therefore, the expected point is only partially covered."
+        },
+        {
+          "point": "Annex X large-scale IT system components placed before 2 August 2027 must comply by 31 December 2030.",
+          "score": 0.0,
+          "reason": "Criteria: The candidate must accurately state the Article 111 deadline for Annex X large-scale IT system components placed on the market before 2 August 2027: they must comply by 31 December 2030. The answer must identify the relevant category and both dates.\nSupporting Evidence: The candidate discusses general-purpose AI models placed before 2 August 2025 (compliance by 2 August 2027) and legacy high-risk AI systems for public authorities (compliance by 2 August 2030). It does not mention Annex X large-scale IT system components, the 2 August 2027 placement cutoff, or the 31 December 2030 compliance deadline. Therefore, the expected point is not covered and the answer addresses different categories and dates."
+        }
+      ],
+      "triad_mean": 0.9444
     },
     {
       "id": "q14",
@@ -936,9 +1209,10 @@
       "scores": {
         "Context Relevance": 0.5,
         "Groundedness": 0.8333,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 0.6667
       },
-      "mean_score": 0.7778,
+      "mean_score": 0.75,
       "cot": {
         "Context Relevance": [
           {
@@ -974,7 +1248,25 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "None take effect on 1 January 2025.",
+          "score": 1.0,
+          "reason": "Criteria: The candidate must state that no mandatory EU AI Act compliance obligations take effect on 1 January 2025. Additional accurate context is acceptable as long as it does not contradict that point.\nSupporting Evidence: The candidate directly states: 'No mandatory compliance obligations under the EU AI Act take effect on 1 January 2025.' It further explains that relevant provisions begin on 2 February 2025 and 2 August 2025, reinforcing rather than contradicting the expected point. Thus the expected point is fully and accurately covered."
+        },
+        {
+          "point": "The Regulation entered into force on the twentieth day following its 12 July 2024 Official Journal publication.",
+          "score": 0.0,
+          "reason": "Criteria: The expected point requires stating that the EU AI Act (Regulation) entered into force on the twentieth day following its publication in the Official Journal on 12 July 2024 (i.e., 1 August 2024). To score 2, the answer must convey this entry-into-force date/rule; partial credit (1) would require at least referencing the entry-into-force concept or the 12 July 2024 publication date; 0 if absent or contradicted.\nSupporting Evidence: The candidate answer addresses only application dates (2 February 2025 for prohibitions/general provisions, 2 August 2025 for notified bodies, governance, GPAI, penalties) and asserts no obligations take effect on 1 January 2025. It never mentions the Regulation's entry into force on the twentieth day after its 12 July 2024 Official Journal publication (1 August 2024). The expected point's substantive fact is entirely absent, so it is missing rather than partially covered."
+        },
+        {
+          "point": "The earliest application date is 2 February 2025 for Chapters I and II.",
+          "score": 1.0,
+          "reason": "Criteria: The candidate must correctly state that no mandatory EU AI Act obligations take effect on 1 January 2025 and that the earliest application date is 2 February 2025 for Chapters I and II (general provisions and prohibited practices). Exact wording is not required if the meaning is accurate and complete.\nSupporting Evidence: The candidate explicitly says: 'No mandatory compliance obligations under the EU AI Act take effect on 1 January 2025' and that 'certain provisions (such as the prohibitions and general provisions) begin to apply on 2 February 2025.' This accurately conveys the expected point: the 2 February 2025 earliest application date for Chapters I and II, described as general provisions and prohibitions. It also correctly notes later dates apply to other obligations."
+        }
+      ],
+      "triad_mean": 0.7778
     },
     {
       "id": "q15",
@@ -1000,9 +1292,10 @@
       "scores": {
         "Context Relevance": 0.3333,
         "Groundedness": 0.0,
-        "Answer Relevance": 1.0
+        "Answer Relevance": 1.0,
+        "Expected Points Coverage": 1.0
       },
-      "mean_score": 0.4444,
+      "mean_score": 0.5833,
       "cot": {
         "Context Relevance": [
           {
@@ -1038,7 +1331,15 @@
             "explanation": ""
           }
         ]
-      }
+      },
+      "expected_points_eval": [
+        {
+          "point": "None — NIST AI RMF 1.0 is explicitly a voluntary framework and imposes no statutory fines or legal penalties.",
+          "score": 1.0,
+          "reason": "Criteria: The expected point requires stating that NIST AI RMF 1.0 imposes no statutory monetary fine because it is explicitly voluntary and carries no legal penalties.\nSupporting Evidence: The candidate answer directly states that NIST AI RMF 1.0 does not specify any statutory monetary fine for failure to implement the GOVERN function, and explains that the framework is voluntary and does not prescribe penalties. This fully matches the expected point."
+        }
+      ],
+      "triad_mean": 0.4444
     }
   ]
 }
