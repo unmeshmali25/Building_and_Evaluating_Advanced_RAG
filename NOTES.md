@@ -64,3 +64,13 @@ Brief log of each PR and key mental-model takeaways. Updated with every PR.
   - Inverse case: `q15` (`Cov=1.000`, `Gnd=0.000`) and `q07` (`Cov=0.750`, `Gnd=0.333`) answered correctly from pretraining memory rather than retrieved context.
 - **Mental model:** RAG Triad (reference-free process diagnostics) and `Expected Points Coverage` (reference-based completeness) are complementary — Triad catches ungrounded guesses (`q15`), while Coverage catches fluent answers that silently drop required legal clauses (`q06`, `q12`, `q13`).
 
+## PR #12 — `docs/why-sentence-window`
+- **Why Basic RAG missed (rulebook analogy):** Basic RAG chopped the PDFs into big page-sized chunks and kept the top 2. Because each chunk blends multiple topics, vector search got blurry — like searching a 200-page rulebook using only chapter summaries. On `q06`, `basic_v1` grabbed generic recitals (`p.9, p.11`) instead of Art. 5(1)(h) (`p.52`), missing all 3 exceptions (`Coverage=0.500`).
+- **How Sentence-Window + Reranking fixes it (3 steps):**
+  1. **Search tiny (1 sentence at a time):** Index every single sentence so search pinpoints the exact rule, and grab the **top 6** hits.
+  2. **Zoom out (the "window"):** Replace each hit with its surrounding `±window_size` sentences (e.g., `3` before + hit + `3` after) so nearby bullet lists and `"However..."` carve-outs aren't cut off.
+  3. **Double-check (the "reranker"):** A stricter cross-encoder (`BAAI/bge-reranker-base`) reads the question side-by-side with all 6 zoomed-out snippets and keeps only the **best 2** for Nemotron.
+- **One-line mental model:** *Search small (find the exact sentence) → Zoom out (grab surrounding context) → Double-check (keep the best 2 snippets).*
+- **`window_size` trade-off:** Too small (`1`) risks cutting off multi-bullet rules or exceptions; too big (`5+`) pulls in unrelated neighboring rules that distract the LLM.
+- **Pre-implementation hypothesis:** Should lift `exception_carveout` (`q06`, `q07`) and `temporal_trap` (`q12`, `q14`, `q15`), while multi-page `cross_clause` articles (`q08`, `q09`) and cross-doc `q11` may still motivate Auto-Merging in Lesson 5.
+
