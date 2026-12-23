@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
+import math
 import os
 import time
 from pathlib import Path
@@ -192,3 +194,129 @@ def evaluate_engine(
     )
     leaderboard = active_session.get_leaderboard()
     return run_rows, records_df, leaderboard
+
+
+def extract_cot_explanations(
+    record: pd.Series,
+    metric_names: tuple[str, ...] = RAG_TRIAD_METRICS,
+) -> dict[str, list[dict]]:
+    """Extract judge CoT explanations from a TruLens records_df row."""
+    cot: dict[str, list[dict]] = {}
+    for metric in metric_names:
+        calls = record.get(f"{metric}_calls")
+        entries: list[dict] = []
+        if isinstance(calls, list):
+            for call in calls:
+                if not isinstance(call, dict):
+                    continue
+                meta = call.get("meta") or {}
+                explanation = (
+                    meta.get("explanation")
+                    or meta.get("reasons")
+                    or meta.get("reason")
+                    or ""
+                )
+                ret = call.get("ret")
+                score_val = (
+                    round(float(ret), 4)
+                    if isinstance(ret, (int, float)) and math.isfinite(float(ret))
+                    else None
+                )
+                entries.append(
+                    {
+                        "score": score_val,
+                        "explanation": str(explanation).strip(),
+                    }
+                )
+        cot[metric] = entries
+    return cot
+
+
+def build_eval_report(
+    run_rows: list[dict],
+    records_df: pd.DataFrame,
+    app_name: str,
+    app_version: str,
+    rag_model: str,
+    judge_model: str,
+    embed_model: str,
+    metric_names: tuple[str, ...] = RAG_TRIAD_METRICS,
+) -> dict:
+    """Join query outputs with TruLens feedback records into a JSON-serializable report."""
+    by_input: dict[str, pd.Series] = {}
+    for _, rec in records_df.iterrows():
+        by_input[str(rec.get("input", ""))] = rec
+
+    per_question: list[dict] = []
+    for row in sorted(run_rows, key=lambda r: r["id"]):
+        q_text = row["question"]
+        if q_text not in by_input:
+            raise KeyError(f"Missing TruLens record for {row['id']}: {q_text!r}")
+        rec = by_input[q_text]
+        scores: dict[str, float] = {}
+        for metric in metric_names:
+            val = float(rec[metric])
+            if not math.isfinite(val):
+                raise ValueError(f"Non-finite score for {row['id']} / {metric}: {val!r}")
+            scores[metric] = round(val, 4)
+        mean_score = round(sum(scores.values()) / len(scores), 4)
+        per_question.append(
+            {
+                "id": row["id"],
+                "category": row["category"],
+                "question": q_text,
+                "response": row["response"],
+                "expected_points": row["expected_points"],
+                "source_hint": row["source_hint"],
+                "sources": row["sources"],
+                "scores": scores,
+                "mean_score": mean_score,
+                "cot": extract_cot_explanations(rec, metric_names=metric_names),
+            }
+        )
+
+    def _mean(items: list[dict], metric: str) -> float:
+        return round(sum(item["scores"][metric] for item in items) / len(items), 4)
+
+    overall = {metric: _mean(per_question, metric) for metric in metric_names}
+    overall["mean_score"] = round(
+        sum(item["mean_score"] for item in per_question) / len(per_question), 4
+    )
+
+    by_category: dict[str, dict] = {}
+    for cat in sorted({item["category"] for item in per_question}):
+        subset = [item for item in per_question if item["category"] == cat]
+        cat_stats = {
+            "count": len(subset),
+            **{metric: _mean(subset, metric) for metric in metric_names},
+            "mean_score": round(
+                sum(item["mean_score"] for item in subset) / len(subset), 4
+            ),
+        }
+        by_category[cat] = cat_stats
+
+    return {
+        "meta": {
+            "app_name": app_name,
+            "app_version": app_version,
+            "rag_model": rag_model,
+            "judge_model": judge_model,
+            "embed_model": embed_model,
+            "question_count": len(per_question),
+            "metrics": list(metric_names),
+        },
+        "overall": overall,
+        "by_category": by_category,
+        "per_question": per_question,
+    }
+
+
+def save_eval_report(report: dict, path: str | Path) -> Path:
+    """Write an evaluation report JSON file atomically."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return target
