@@ -123,3 +123,25 @@ Brief log of each PR and key mental-model takeaways. Updated with every PR.
   4. **Query decomposition / per-document routing** for cross-document comparisons (`q11`).
   5. **Compliance-specific system prompt tuning** (keep retrieval fixed, lift grounded precision & abstention calibration).
 
+## PR #16 — `docs/structure-aware-chunking-mental-model`
+- **Plain-English analogy (cutting a cookbook by ruler vs. by recipe):**
+  - Token-based chunkers (`basic_v1` `1024`, `automerging_v1` `[2048, 512, 128]`) slice text every *N* words regardless of meaning — splitting a single legal Article mid-rule and gluing the tail of one Article onto the start of the next.
+  - **Structure-aware chunking** cuts along the document's **actual headings** (`Article`, `Annex`, `Recital`, `Section`, `Appendix`) so each chunk maps to one coherent legal/policy unit.
+- **One-line mental model:** *Cut at real legal boundaries → never bleed across Articles → stamp the section title & exact page range onto every chunk (and sub-chunk).*
+- **What our actual compliance corpus looks like (verified):**
+  - **EU AI Act (`144` pp):** `113` operative Articles (`1`–`113`), `13` Annexes (`ANNEX I`–`XIII`), and `180` Recitals (`p.1–44`). **`101/113` Articles (~89%) are `≤ 1,024` tokens** (median `~350` tokens).
+    - *Article 27 (`q09`, FRIA, `~655` tokens, `p.69–70`):* Per-page chunking severed `p.69` from `p.70`; structure-aware keeps all of Art. 27(1)–(5) in one chunk.
+    - *Article 113 (`q12`/`q14`, phased dates, `~179` tokens, `p.123`):* Becomes its own focused chunk instead of sharing a page with Art. 112 / signatures or fragmenting into tiny `128`-token leaves.
+    - *Article 99 (`q08`, Penalties, `~1,147` tokens, `p.115–116`):* Oversized Articles split *only inside* the Article and stamp `section_title: Article 99 — Penalties` onto every sub-chunk so later paragraphs (like `99(6)` SME caps) never lose their heading anchor in the embedding vector.
+  - **NIST AI RMF 1.0 (`48` pp):** Front matter + `19` body sections/subsections (`1.`–`6.`, `1.1`–`5.4`) + `4` Appendices (`A`–`D`) = `23` structural sections (ignoring numbered list items inside Appendices).
+- **Hidden embedding-window trade-off (`BAAI/bge-small-en-v1.5` `max_length = 512`):**
+  - Verified in our stack: `bge-small-en-v1.5` silently truncates text past **`512` tokens** when computing the embedding vector, even though Nemotron receives the full chunk text at generation time.
+  - **Sub-split cap trade-off:** Capping oversized sections at `~512` tokens makes 100% of every chunk searchable by the embedder (no blind tails) but splits medium Articles (`600–1,000` tokens like Art. 6, Art. 27, Art. 53) into 2 chunks; capping at `~1,024` tokens (matching `basic_v1`) keeps `101/113` EU Articles in 1 intact chunk at the cost of unembedded tails past token `512`. *(Future refinement if needed: embed `≤ 512`-token sub-chunks but return the intact Article parent.)*
+- **Trade-offs & what structure-aware chunking will NOT solve alone:**
+  1. **Parser coupling:** Regex heading rules work cleanly on standardized regulations (EU AI Act, NIST), whereas arbitrary/scanned PDFs need layout-aware parsers (e.g., Docling / Unstructured / Markdown heading trees).
+  2. **Recital vs. Article competition:** Tagging `section_type` (`article` vs. `recital`) gives the LLM and embeddings explicit signal, but dense embeddings alone may still favor verbose recitals without hybrid BM25 or metadata filtering.
+  3. **Cross-document synthesis (`q11`):** Single-query top-2 retrieval can still return 2 chunks from one PDF; fixing `q11` requires query decomposition or per-document routing.
+- **Planned PR #17 controlled experiment (`structure_v1`):**
+  - Hold generator (`nemotron-3-super-120b-a12b`), embeddings (`bge-small-en-v1.5`), judge (`deepseek-v4.1-flash-1214`), default system prompt, and `similarity_top_k=2` (no reranker) **identical to `basic_v1`** — changing **only** chunking.
+  - **Pre-implementation hypothesis:** Should lift `cross_clause` (`q08`, `q09`) and `temporal_trap` (`q12`, `q14`), and aim to beat `basic_v1` (`Triad=0.7948`, `Cov=0.6583`) while keeping `basic_v1`'s low latency (~4–5s) and tiny index footprint.
+
