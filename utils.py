@@ -29,9 +29,11 @@ from llama_index.core.postprocessor import (
     SentenceTransformerRerank,
 )
 from llama_index.core.query_engine import RetrieverQueryEngine
-from llama_index.core.retrievers import AutoMergingRetriever
+from llama_index.core.retrievers import AutoMergingRetriever, QueryFusionRetriever
+from llama_index.core.retrievers.fusion_retriever import FUSION_MODES
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.llms.openrouter import OpenRouter
+from llama_index.retrievers.bm25 import BM25Retriever
 
 DEFAULT_RAG_MODEL = "nvidia/nemotron-3-super-120b-a12b"
 DEFAULT_EMBED_MODEL = "BAAI/bge-small-en-v1.5"
@@ -532,3 +534,34 @@ def get_structure_aware_query_engine(
 ):
     """Return a structure-aware vector query engine (apples-to-apples with basic_v1)."""
     return index.as_query_engine(similarity_top_k=similarity_top_k)
+
+
+def get_hybrid_query_engine(
+    index: VectorStoreIndex,
+    candidate_top_k: int = 10,
+    similarity_top_k: int = 2,
+    mode: FUSION_MODES = FUSION_MODES.RECIPROCAL_RANK,
+) -> RetrieverQueryEngine:
+    """Return a Hybrid (Dense + BM25) RRF query engine over an existing index.
+
+    Explicitly sets mode=FUSION_MODES.RECIPROCAL_RANK (default in LlamaIndex is
+    FUSION_MODES.SIMPLE min-max fusion) and num_queries=1 (no extra LLM query expansion).
+    Notes:
+    - QueryFusionRetriever._reciprocal_rerank_fusion hardcodes k=60.0 with 0-indexed ranks.
+    - BM25Retriever.from_defaults(docstore=index.docstore) builds the BM25 index in memory
+      on each call and assumes a flat leaf-node docstore (not hierarchical parent+leaf
+      docstores like Auto-Merging).
+    """
+    dense_retriever = index.as_retriever(similarity_top_k=candidate_top_k)
+    bm25_retriever = BM25Retriever.from_defaults(
+        docstore=index.docstore,
+        similarity_top_k=candidate_top_k,
+    )
+    fusion_retriever = QueryFusionRetriever(
+        [dense_retriever, bm25_retriever],
+        similarity_top_k=similarity_top_k,
+        num_queries=1,
+        mode=mode,
+        use_async=False,
+    )
+    return RetrieverQueryEngine.from_args(fusion_retriever)
