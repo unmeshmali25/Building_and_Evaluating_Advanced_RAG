@@ -158,3 +158,26 @@ Brief log of each PR and key mental-model takeaways. Updated with every PR.
     3. **Cross-document `q11` stayed `Cov=0.000` across all 4 pipelines:** Single-query retrieval returned only NIST front-matter chunks.
 - **Sharpest next lever (PR #18):** **Hybrid retrieval (BM25 + Dense) on `structure_index_1024`** — directly targets exact Article number matches (`Article 113`, `Article 52`, `Article 2`, `Article 5(1)(h)`) where pure dense search drifted to Recitals or nearby Articles.
 
+## PR #18 — `docs/hybrid-retrieval-mental-model`
+- **Plain-English analogy (two research assistants side by side):**
+  - **Dense (Vector) search — *"gets the vibe"*:** Matches paraphrases and meaning (`"defense exemptions"` → `"military, defence, or national security"`), but treats `"Article 113"` and `"Article 111"` as nearly identical vectors.
+  - **BM25 (Keyword) search — *"smart Ctrl+F"*:** Matches exact words weighted by rarity (IDF), frequency (TF), and chunk length. Common words (`"AI"`, `"Regulation"`) get low weight; rare legal identifiers (`"Article 113"`, `"5(1)(h)"`, `"99"`) get huge weight, and concise Articles beat verbose chunks mentioning the number in passing.
+- **One-line mental model:** *Search by meaning (**Dense**) + search by exact rare terms (**BM25**) → blend both rankings by position (**RRF**) → send the top `2` clean Article chunks to Nemotron.*
+- **Why Reciprocal Rank Fusion (RRF) instead of averaging raw scores:**
+  - Dense cosine similarity (`0.70–0.91`) and BM25 scores (unbounded, e.g., `3–40+`) live on incompatible scales.
+  - RRF ignores raw scores and blends **rank positions** only: `RRF(chunk) = 1 / (rrf_k + rank_dense) + 1 / (rrf_k + rank_bm25)` (standard `rrf_k = 60`).
+  - **Direction check:** Input **`rank`** — lower is better (`#1` beats `#10`); output **`RRF score`** — **higher is better** (`1/61 = 0.0164` beats `1/70 = 0.0143`, and appearing in *both* lists e.g. `#1 + #2 = 0.0325` beats a single-list `#1`).
+  - **Concrete `q12` (`Article 113`) example:** Dense ranked `Article 111` `#1`, `Recital (177)` `#2`, `Article 113` lower; BM25 ranks `Article 113` `#1`, pushing `Article 113` into the top 2 and bumping `Recital (177)` out.
+- **Disambiguating `top_k` vs. `rrf_k`:**
+  - `candidate_top_k` (e.g., `10` per retriever) & `final top_k` (`2` sent to Nemotron) = **how many chunks** pass through the funnel.
+  - `rrf_k = 60` = **not a chunk count** — a fixed smoothing constant controlling how gently rank drops off so two-retriever consensus beats a one-sided spike.
+- **Why we still keep `final top_k = 2` (for now):**
+  1. **Single-knob experimental control:** Holding `top_k = 2` identical to `basic_v1` and `structure_v1` isolates the exact gain from adding BM25 + RRF (raising `top_k = 2 → 4` can be its own clean follow-up PR).
+  2. **Precision vs. recall trade-off:** Nemotron's `32k` window easily fits `4+` chunks, and higher `top_k` helps multi-article recall (`q10`, `q11`), but TruLens averages Context Relevance across *all* retrieved chunks (extra noisy chunks drag Context Relevance down and risk mixing deadlines/exceptions across similar Articles).
+- **Trade-offs & limits:**
+  - **Pros:** `< 5 ms` in-memory BM25 over `364` chunks, zero extra LLM calls, tiny footprint.
+  - **Limits:** BM25 cannot match absent trap dates (`q14` `"1 January 2025"`, which never appears in the PDF — dense must carry it), Recitals referencing Article numbers can still compete, and cross-document `q11` still needs per-doc routing / query decomposition.
+- **Planned PR #19 controlled experiment (`hybrid_structure_v1`):**
+  - Reuse the exact persisted `storage/structure_index_1024` (`364` chunks), frozen generator/embeddings/judge/prompt, and `final top_k = 2` (`candidate_top_k = 10` from Dense + `10` from BM25 fused via RRF `rrf_k = 60`, `num_queries = 1`).
+  - **Pre-implementation hypothesis:** Should fix `q12` (Article 113) and lift `q06`/`q07`/`q10`, pushing `hybrid_structure_v1` to **#1 overall on BOTH Triad Mean and Expected Points Coverage**.
+
