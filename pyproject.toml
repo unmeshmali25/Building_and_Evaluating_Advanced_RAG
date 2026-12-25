@@ -9,6 +9,7 @@ dependencies = [
     "llama-index-embeddings-huggingface",
     "llama-index-llms-openrouter",
     "llama-index-readers-file",
+    "llama-index-retrievers-bm25",
     "nest-asyncio",
     "numpy",
     "pandas",

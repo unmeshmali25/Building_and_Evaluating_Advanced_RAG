@@ -181,3 +181,20 @@ Brief log of each PR and key mental-model takeaways. Updated with every PR.
   - Reuse the exact persisted `storage/structure_index_1024` (`364` chunks), frozen generator/embeddings/judge/prompt, and `final top_k = 2` (`candidate_top_k = 10` from Dense + `10` from BM25 fused via RRF `rrf_k = 60`, `num_queries = 1`).
   - **Pre-implementation hypothesis:** Should fix `q12` (Article 113) and lift `q06`/`q07`/`q10`, pushing `hybrid_structure_v1` to **#1 overall on BOTH Triad Mean and Expected Points Coverage**.
 
+## PR #19 — `feat/hybrid-structure-rag`
+- Added `llama-index-retrievers-bm25` (`bm25s`, `pystemmer`) to `pyproject.toml` / `uv.lock`, and added `get_hybrid_query_engine` to `utils.py` incorporating all PR #18 review details:
+  - Explicit `mode=FUSION_MODES.RECIPROCAL_RANK` (LlamaIndex defaults to `FUSION_MODES.SIMPLE` min-max fusion), `num_queries=1`, `use_async=False`, child retrievers (`Dense` + `BM25Retriever`) each carrying `similarity_top_k=10` (`candidate_top_k`), and `QueryFusionRetriever` carrying `similarity_top_k=2` (`final_top_k`; `k=60.0` is hardcoded inside `_reciprocal_rerank_fusion`).
+- Executed `06_hybrid_structure_rag.ipynb` reusing `storage/structure_index_1024` (`364` nodes, `4.31 MiB`, `app_version="hybrid_structure_v1"`, OTEL fused context count verified at `2`; saved `results/hybrid_structure_rag.json`):
+  - **5-way overall:** **`hybrid_structure_v1` set a new all-time Coverage high (`0.6611`, `+0.0278` vs. `structure_v1` `0.6333` and beating `basic_v1` `0.6583`)** with `Triad=0.7926` (`CtxRel 0.6445`, `Gnd 0.8667`, `AnsRel 0.8667`) and `2.09s` latency (only `+0.38s` over `structure_v1`).
+  - **Where Hybrid RRF won big:**
+    - **`q10` (Art. 51 + Art. 52):** **`Cov 0.333→1.000 (+0.667)`**, **`Triad 0.722→0.889 (+0.167)`** — RRF fused BM25 (`#1 Art. 52`, `#2 Art. 51`) + Dense (`#2 Art. 51`, `#3 Art. 52`) to return both exact Articles and drop `Recital (113)`.
+    - **`cross_clause` hit new all-time highs on BOTH Coverage (`0.6875`, `+0.2604` vs. `basic_v1`!) and Triad (`0.7778`)**; **`exception_carveout` Triad hit a new high (`0.9305`)**.
+  - **The real-world RRF cutoff pathology uncovered (why `Triad` dipped `-0.0102` vs. `structure_v1`):**
+    - With fixed `k=60.0` and `candidate_top_k=10`, **any chunk appearing in both top-10 lists** (even `#8 + #6 = 1/68 + 1/66 = 0.0303`) **beats a single-list `#1` hit (`1/61 = 0.0164`)** that missed the other retriever's top-10 cutoff:
+      - **`q12` (Art. 113):** BM25 nailed `Article 113` **`#1`** (`10.74`), yet Dense omitted it from top-10, so `Article 40` (`Dense #8 + BM25 #6 = 0.0303`) beat `Article 113` (`0.0164`) — `q12` stayed `Cov=0.000`, `Triad 0.444→0.056`.
+      - **`q01` (Art. 3(1)):** Dense nailed `Article 3 — Definitions` **`#1`** (`0.858`), yet BM25 omitted it from top-10 (common words `"EU AI Act define AI system"`), so `Recital (14)` (`#3+#5`) & `Recital (53)` (`#7+#6`) displaced `Article 3` (`Cov 1.000→0.875`).
+- **Sharpest next levers (PR #20):**
+  1. **Increase `final top_k` (`2 → 4`)** (or **Hybrid + cross-encoder reranker** over the union of Dense + BM25 candidates) so single-list `#1` exact hits (`Article 113` on `q12`, `Article 3` on `q01`, `Article 2` on `q07`) survive into context without being killed by the RRF two-list cutoff.
+  2. **Per-document routing / query decomposition** to solve cross-document `q11` (`Cov=0.000` across all 5 pipelines).
+  3. **Compliance system prompt tuning** on our winning retriever to lift grounded precision & abstention calibration.
+
