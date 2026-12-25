@@ -34,34 +34,35 @@ uv run python scripts/fetch_corpus.py
 - [x] `02c_basic_rag_baseline_eval.ipynb` — Full 15-question Basic RAG baseline (`results/basic_rag_baseline.json`)
 - [x] `02d_expected_points_coverage.ipynb` — Reference-based Expected Points Coverage metric (calibration + `basic_v1` gap analysis)
 - [x] `03_sentence_window_rag.ipynb` — Sentence-Window (`w=3`) + reranking (`results/sentence_window_w3.json`: `Triad=0.6463`, `Cov=0.5194` — regressed vs. `basic_v1`, root causes diagnosed)
-- [ ] `04_automerging_rag.ipynb` — Auto-Merging Retrieval + 3-way comparison *(upcoming)*
+- [x] `04_automerging_rag.ipynb` — Auto-Merging (`[2048, 512, 128]`, `k=12→2`, `ratio>0.5`) + 3-way comparison (`results/automerging_rag.json`: `Triad=0.7473`, `Cov=0.5639` — beat `sentence_window_w3` across all metrics and set new best on `cross_clause` Coverage & `exception_carveout` Triad)
 
 ## Evaluation Results (`data/eval_questions.json` — 15 Questions)
 
 ### Overall Leaderboard
 
-| Pipeline | Version | Context Rel | Groundedness | Answer Rel | Triad Mean | Coverage |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Basic RAG** (`top_k=2`) | `basic_v1` | `0.6556` | `0.8622` | `0.8667` | `0.7948` | `0.6583` |
-| **Sentence-Window + Rerank** (`w=3`, `k=6→2`) | `sentence_window_w3` | `0.6111` | `0.7056` | `0.6222` | `0.6463` | `0.5194` |
-| Auto-Merging + Rerank | *TBD* | — | — | — | — | — |
+| Pipeline | Version | Context Rel | Groundedness | Answer Rel | Triad Mean | Coverage | Latency | Index Size |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Basic RAG** (`top_k=2`) | `basic_v1` | `0.6556` | `0.8622` | `0.8667` | **`0.7948`** | **`0.6583`** | `4.42s` | `3.20 MiB` |
+| **Auto-Merging + Rerank** (`[2048,512,128]`, `k=12→2`) | `automerging_v1` | `0.6222` | `0.7754` | `0.8444` | `0.7473` | `0.5639` | `14.80s` | `20.36 MiB` |
+| **Sentence-Window + Rerank** (`w=3`, `k=6→2`) | `sentence_window_w3` | `0.6111` | `0.7056` | `0.6222` | `0.6463` | `0.5194` | `11.13s` | `57.30 MiB` |
 
-### By Category (`basic_v1` vs. `sentence_window_w3`)
+### By Category (3-Way: `basic_v1` vs. `sw_w3` vs. `automerging_v1`)
 
-| Category | Count | `basic_v1` Triad | `sw_w3` Triad | Δ Triad | `basic_v1` Cov | `sw_w3` Cov | Δ Cov |
+| Category | Count | `basic_v1` Triad | `sw_w3` Triad | `am_v1` Triad | `basic_v1` Cov | `sw_w3` Cov | `am_v1` Cov |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `direct_lookup` | 3 | `0.9444` | `0.9259` | `-0.0185` | `0.8056` | `0.8889` | `+0.0833` |
-| `exception_carveout` | 4 | `0.8333` | `0.6666` | `-0.1667` | `0.7396` | `0.5104` | `-0.2292` |
-| `temporal_trap` | 4 | `0.7639` | `0.5555` | `-0.2084` | `0.6979` | `0.3750` | `-0.3229` |
-| `cross_clause` | 4 | `0.6750` | `0.5069` | `-0.1681` | `0.4271` | `0.3958` | `-0.0313` |
+| `direct_lookup` | 3 | **`0.9444`** | `0.9259` | `0.9213` | `0.8056` | **`0.8889`** | `0.8056` |
+| `exception_carveout` | 4 | `0.8333` | `0.6666` | **`0.9097`** | **`0.7396`** | `0.5104` | `0.6146` |
+| `temporal_trap` | 4 | **`0.7639`** | `0.5555` | `0.5416` | **`0.6979`** | `0.3750` | `0.4167` |
+| `cross_clause` | 4 | **`0.6750`** | `0.5069` | `0.6602` | `0.4271` | `0.3958` | **`0.4792`** |
 
 ## Repository Layout
 
-- `utils.py` — `.env` loading, OpenRouter LLM, local embeddings, corpus loader, Basic & Sentence-Window index/engine builders
+- `utils.py` — `.env` loading, OpenRouter LLM, local embeddings, corpus loaders (per-page & joined-per-PDF with char-offset page-range stamping), Basic / Sentence-Window / Auto-Merging index & engine builders
 - `eval_utils.py` — TruLens provider, SQLite session, `TruLlama` RAG Triad metrics, `Expected Points Coverage` scorer, and JSON report helpers
 - `scripts/fetch_corpus.py` — Reproducible downloader for EU AI Act and NIST AI RMF 1.0 PDFs
 - `data/eval_questions.json` — 15 PDF-verified compliance questions with `expected_points` and `source_hint`
 - `results/basic_rag_baseline.json` — Saved `basic_v1` scores, retrieved pages, and judge CoT traces
 - `results/sentence_window_w3.json` — Saved `sentence_window_w3` scores, retrieved pages, and judge CoT traces
+- `results/automerging_rag.json` — Saved `automerging_v1` scores, retrieved page ranges, and judge CoT traces
 - `NOTES.md` — Concise PR history and conceptual notes
 - `archive/blog_v1/` — Original Feb 2024 personal blog prototype
