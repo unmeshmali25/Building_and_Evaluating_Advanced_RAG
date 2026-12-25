@@ -36,7 +36,7 @@ uv run python scripts/fetch_corpus.py
 - [x] `03_sentence_window_rag.ipynb` — Sentence-Window (`w=3`) + reranking (`results/sentence_window_w3.json`: `Triad=0.6463`, `Cov=0.5194` — regressed vs. `basic_v1`, root causes diagnosed)
 - [x] `04_automerging_rag.ipynb` — Auto-Merging (`[2048, 512, 128]`, `k=12→2`, `ratio>0.5`) + 3-way comparison (`results/automerging_rag.json`: `Triad=0.7473`, `Cov=0.5639` — beat `sentence_window_w3` across all metrics and set new best on `cross_clause` Coverage & `exception_carveout` Triad)
 - [x] `05_structure_aware_rag.ipynb` — Structure-Aware `Article`/`Section` chunking (`max=1024`, `top_k=2`, no reranker) + 4-way comparison (`results/structure_aware_rag.json`: **`Triad=0.8028`** new overall leader, **`Groundedness=0.9083`**, **`cross_clause` Cov `0.5208`**, `Cov=0.6333`, `1.71s`, `4.31 MiB`)
-- [x] `06_hybrid_structure_rag.ipynb` — Hybrid BM25 + Dense RRF on `structure_index_1024` (`k=10+10 → 2`, explicit `RECIPROCAL_RANK`) + 5-way comparison (`results/hybrid_structure_rag.json`: **`Cov=0.6611` new all-time leader**, **`cross_clause` Cov `0.6875`** / Triad `0.7778`, `Triad=0.7926`, `2.09s`, reuses `4.31 MiB` index)
+- [x] `06_hybrid_structure_rag.ipynb` — Hybrid BM25 + Dense RRF on `structure_index_1024` (`k=10+10 → 2`, explicit `RECIPROCAL_RANK`) + 5-way comparison (`results/hybrid_structure_rag.json`: `Cov=0.6611` (`+0.0278` vs. `structure_v1`, driven by `q10 +0.667` offset by `q01`/`q04`), `Triad=0.7926` (`-0.0102` from RRF cutoff regressions), `cross_clause` Cov `0.6875`, `2.09s`)
 
 ## Evaluation Results (`data/eval_questions.json` — 15 Questions)
 

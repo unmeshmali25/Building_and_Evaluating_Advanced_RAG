@@ -546,7 +546,11 @@ def get_hybrid_query_engine(
 
     Explicitly sets mode=FUSION_MODES.RECIPROCAL_RANK (default in LlamaIndex is
     FUSION_MODES.SIMPLE min-max fusion) and num_queries=1 (no extra LLM query expansion).
-    Note: QueryFusionRetriever._reciprocal_rerank_fusion hardcodes k=60.0.
+    Notes:
+    - QueryFusionRetriever._reciprocal_rerank_fusion hardcodes k=60.0 with 0-indexed ranks.
+    - BM25Retriever.from_defaults(docstore=index.docstore) builds the BM25 index in memory
+      on each call and assumes a flat leaf-node docstore (not hierarchical parent+leaf
+      docstores like Auto-Merging).
     """
     dense_retriever = index.as_retriever(similarity_top_k=candidate_top_k)
     bm25_retriever = BM25Retriever.from_defaults(
