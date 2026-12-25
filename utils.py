@@ -1,9 +1,10 @@
-"""Shared configuration, corpus loading, and Basic / Sentence-Window / Auto-Merging RAG helpers."""
+"""Shared configuration, corpus loading, and Basic / Sentence-Window / Auto-Merging / Structure-Aware RAG helpers."""
 
 from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
@@ -19,6 +20,7 @@ from llama_index.core import (
 )
 from llama_index.core.node_parser import (
     HierarchicalNodeParser,
+    SentenceSplitter,
     SentenceWindowNodeParser,
     get_leaf_nodes,
 )
@@ -35,6 +37,7 @@ DEFAULT_RAG_MODEL = "nvidia/nemotron-3-super-120b-a12b"
 DEFAULT_EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 DEFAULT_RERANK_MODEL = "BAAI/bge-reranker-base"
 DEFAULT_AUTOMERGING_CHUNK_SIZES = (2048, 512, 128)
+DEFAULT_STRUCTURE_MAX_TOKENS = 1024
 DEFAULT_DATA_DIR = Path("data/raw")
 DEFAULT_EVAL_PATH = Path("data/eval_questions.json")
 DEFAULT_STORAGE_DIR = Path("storage")
@@ -332,3 +335,200 @@ def get_automerging_query_engine(
         model=get_rerank_model_name(rerank_model),
     )
     return RetrieverQueryEngine.from_args(retriever, node_postprocessors=[rerank])
+
+
+def _page_label_for_span(
+    spans: list[tuple[int, int, str]],
+    start: int,
+    end: int,
+) -> str:
+    """Resolve an exact page number or page range (e.g. '115-116') for a char span."""
+    matched = [lbl for s, e, lbl in spans if e > start and s < end]
+    if not matched:
+        return "?"
+    return matched[0] if matched[0] == matched[-1] else f"{matched[0]}-{matched[-1]}"
+
+
+def _split_eu_ai_act_sections(text: str) -> list[tuple[int, int, str, str]]:
+    """Split EU AI Act text into (start, end, section_type, section_title) spans."""
+    art1_match = re.search(r"(?m)^Article\s+1\s*$", text)
+    annex1_match = re.search(r"(?m)^ANNEX\s+I\s*$", text)
+    if art1_match is None or annex1_match is None:
+        return [(0, len(text), "document", "EU AI Act")]
+
+    art1_pos = art1_match.start()
+    annex1_pos = annex1_match.start()
+    sections: list[tuple[int, int, str, str]] = []
+
+    # Monotonic Recitals (1)..(180) before Article 1
+    expected_rec = 1
+    rec_starts: list[tuple[int, int]] = []
+    for m in re.finditer(r"(?m)^\((\d+)\)\s+", text[:art1_pos]):
+        num = int(m.group(1))
+        if num == expected_rec:
+            rec_starts.append((num, m.start()))
+            expected_rec += 1
+
+    if rec_starts:
+        if rec_starts[0][1] > 0:
+            sections.append((0, rec_starts[0][1], "preamble", "EU AI Act Preamble"))
+        for idx, (num, start) in enumerate(rec_starts):
+            end = rec_starts[idx + 1][1] if idx + 1 < len(rec_starts) else art1_pos
+            sections.append((start, end, "recital", f"Recital ({num})"))
+    elif art1_pos > 0:
+        sections.append((0, art1_pos, "preamble", "EU AI Act Preamble"))
+
+    # Operative Articles 1..113 before ANNEX I
+    art_matches = list(re.finditer(r"(?m)^Article\s+(\d+)\s*$", text[:annex1_pos]))
+    for idx, m in enumerate(art_matches):
+        start = m.start()
+        end = art_matches[idx + 1].start() if idx + 1 < len(art_matches) else annex1_pos
+        lines = [ln.strip() for ln in text[start:end].splitlines() if ln.strip()]
+        subtitle = lines[1].rstrip("`") if len(lines) > 1 else ""
+        title = f"Article {m.group(1)} — {subtitle}" if subtitle else f"Article {m.group(1)}"
+        sections.append((start, end, "article", title))
+
+    # Annexes I..XIII
+    annex_matches = list(re.finditer(r"(?m)^ANNEX\s+[IVX]+\s*$", text[annex1_pos:]))
+    for idx, m in enumerate(annex_matches):
+        start = annex1_pos + m.start()
+        end = (
+            annex1_pos + annex_matches[idx + 1].start()
+            if idx + 1 < len(annex_matches)
+            else len(text)
+        )
+        lines = [ln.strip() for ln in text[start:end].splitlines() if ln.strip()]
+        heading = lines[0]
+        subtitle = lines[1] if len(lines) > 1 else ""
+        title = f"{heading} — {subtitle}" if subtitle else heading
+        sections.append((start, end, "annex", title))
+
+    return sections
+
+
+def _split_nist_rmf_sections(text: str) -> list[tuple[int, int, str, str]]:
+    """Split NIST AI RMF 1.0 text into (start, end, section_type, section_title) spans."""
+    body_start = text.find("1. Framing Risk")
+    app_a = text.find("\nAppendix A:\n", max(0, body_start))
+    if body_start == -1 or app_a == -1:
+        return [(0, len(text), "document", "NIST AI RMF 1.0")]
+
+    sections: list[tuple[int, int, str, str]] = []
+    if body_start > 0:
+        sections.append(
+            (0, body_start, "front_matter", "NIST AI RMF 1.0 Front Matter & Executive Summary")
+        )
+
+    sec_pat = re.compile(r"(?m)^(?:[1-6]\.\s+[A-Z][^\n]+|[1-6]\.\d+\s+[A-Z][^\n]+)$")
+    sec_matches = list(sec_pat.finditer(text, pos=body_start, endpos=app_a))
+    for idx, m in enumerate(sec_matches):
+        start = m.start()
+        end = sec_matches[idx + 1].start() if idx + 1 < len(sec_matches) else app_a
+        sections.append((start, end, "section", m.group(0).strip()))
+
+    app_pat = re.compile(r"(?m)^Appendix\s+[A-D]:$")
+    app_matches = list(app_pat.finditer(text, pos=app_a))
+    for idx, m in enumerate(app_matches):
+        start = m.start()
+        end = app_matches[idx + 1].start() if idx + 1 < len(app_matches) else len(text)
+        lines = [ln.strip() for ln in text[start:end].splitlines() if ln.strip()]
+        heading = lines[0].rstrip(":")
+        subtitle = lines[1] if len(lines) > 1 else ""
+        title = f"{heading} — {subtitle}" if subtitle else heading
+        sections.append((start, end, "appendix", title))
+
+    return sections
+
+
+def build_structure_aware_nodes(
+    documents: list[Document] | None = None,
+    page_maps: dict[str, list[tuple[int, int, str]]] | None = None,
+    max_chunk_tokens: int = DEFAULT_STRUCTURE_MAX_TOKENS,
+    chunk_overlap: int = 64,
+) -> list:
+    """Parse compliance PDFs along real Article/Section boundaries with bounded sub-splitting."""
+    if documents is None:
+        docs, resolved_maps = load_corpus_by_file()
+    else:
+        docs = documents
+        resolved_maps = page_maps or {}
+
+    splitter = SentenceSplitter(chunk_size=max_chunk_tokens, chunk_overlap=chunk_overlap)
+    all_nodes: list = []
+    for doc in docs:
+        file_name = str((doc.metadata or {}).get("file_name", "unknown"))
+        spans = resolved_maps.get(file_name, [])
+        if "eu_ai" in file_name:
+            sec_spans = _split_eu_ai_act_sections(doc.text)
+        elif "nist" in file_name:
+            sec_spans = _split_nist_rmf_sections(doc.text)
+        else:
+            sec_spans = [(0, len(doc.text), "document", file_name)]
+
+        for sec_start, sec_end, sec_type, sec_title in sec_spans:
+            sec_text = doc.text[sec_start:sec_end].strip()
+            if not sec_text:
+                continue
+            lead_trim = doc.text[sec_start:sec_end].find(sec_text[0])
+            base_offset = sec_start + max(0, lead_trim)
+            sec_doc = Document(
+                text=sec_text,
+                metadata={
+                    "file_name": file_name,
+                    "section_type": sec_type,
+                    "section_title": sec_title,
+                },
+            )
+            sub_nodes = splitter.get_nodes_from_documents([sec_doc])
+            for part_idx, node in enumerate(sub_nodes, 1):
+                sub_start = getattr(node, "start_char_idx", None)
+                sub_end = getattr(node, "end_char_idx", None)
+                if spans and sub_start is not None and sub_end is not None:
+                    node.metadata["page_label"] = _page_label_for_span(
+                        spans, base_offset + sub_start, base_offset + sub_end
+                    )
+                elif spans:
+                    node.metadata["page_label"] = _page_label_for_span(
+                        spans, sec_start, sec_end
+                    )
+                else:
+                    node.metadata["page_label"] = "?"
+                if len(sub_nodes) > 1:
+                    node.metadata["section_part"] = f"{part_idx}/{len(sub_nodes)}"
+                all_nodes.append(node)
+    return all_nodes
+
+
+def build_structure_aware_index(
+    documents: list[Document] | None = None,
+    max_chunk_tokens: int = DEFAULT_STRUCTURE_MAX_TOKENS,
+    chunk_overlap: int = 64,
+    save_dir: str | Path | None = None,
+) -> VectorStoreIndex:
+    """Load persisted structure-aware VectorStoreIndex or build and persist it."""
+    persist_path = (
+        Path(save_dir)
+        if save_dir is not None
+        else DEFAULT_STORAGE_DIR / f"structure_index_{max_chunk_tokens}"
+    )
+    if (persist_path / "docstore.json").is_file():
+        storage_context = StorageContext.from_defaults(persist_dir=str(persist_path))
+        return load_index_from_storage(storage_context)
+
+    nodes = build_structure_aware_nodes(
+        documents=documents,
+        max_chunk_tokens=max_chunk_tokens,
+        chunk_overlap=chunk_overlap,
+    )
+    persist_path.mkdir(parents=True, exist_ok=True)
+    index = VectorStoreIndex(nodes)
+    index.storage_context.persist(persist_dir=str(persist_path))
+    return index
+
+
+def get_structure_aware_query_engine(
+    index: VectorStoreIndex,
+    similarity_top_k: int = 2,
+):
+    """Return a structure-aware vector query engine (apples-to-apples with basic_v1)."""
+    return index.as_query_engine(similarity_top_k=similarity_top_k)
