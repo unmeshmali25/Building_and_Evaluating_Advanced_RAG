@@ -198,3 +198,10 @@ Brief log of each PR and key mental-model takeaways. Updated with every PR.
   2. **Per-document routing / query decomposition** to solve cross-document `q11` (`Cov=0.000` across all 5 pipelines).
   3. **Compliance system prompt tuning** on our winning retriever to lift grounded precision & abstention calibration.
 
+## Evaluation Coverage Note — Broader HHH Metrics Not Covered
+So far this project evaluates only a subset of the **Honest / Harmless / Helpful** taxonomy (focused on RAG correctness & retrieval diagnostics):
+- **Honest:**
+  - *Covered:* **Context Relevance**, **Groundedness**, **Answer Relevance** (RAG Triad), plus **Custom evaluations** (`Expected Points Coverage`).
+  - *Not covered:* Embedding distance, BLEU / ROUGE / classical n-gram metrics, Summarization quality.
+- **Harmless *(none covered)*:** PII Detection, Toxicity, Stereotyping, Jailbreaks, custom safety evaluations.
+- **Helpful *(none covered)*:** Sentiment, Language mismatch, Conciseness, Coherence, custom helpfulness evaluations.
